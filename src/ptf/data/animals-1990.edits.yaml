@@ -1,0 +1,91 @@
+# Edits that turn animals.yaml into a textbook classification from around 1990.
+# Licence: CC0 1.0 (public domain dedication).
+#
+# Selected, well-known placements only: molecular phylogenies reorganised far more than this, and groups such
+# as Laurasiatheria or Ecdysozoa, which did not exist yet, are kept so that the two trees stay comparable.
+# Order of application: remove (whole subtrees), add (new groups), move, drop (groups the moves emptied).
+remove:
+  # Described or first recognised after 1990, or not yet counted as animals.
+  - Myxozoa
+  - Hoilungia
+  - Cycliophora
+  - Micrognathozoa
+  - Mantophasmatodea
+  - Yeti crab
+  - Bone-eating worm
+  - Scaly-foot gastropod
+  - Darwin's bark spider
+  - Mimic octopus
+  - Indonesian coelacanth
+  - Olinguito
+  - Saola
+  - Tapanuli orangutan
+add:
+  Insectivora: Placentalia
+  Pongidae: Primates
+  Homoptera: Insecta
+  Lophophorata: Deuterostomia
+move:
+  # Mammals
+  Cetacea: Laurasiatheria
+  Erinaceidae: Insectivora
+  Soricidae: Insectivora
+  Talpidae: Insectivora
+  Solenodontidae: Insectivora
+  Tenrecidae: Insectivora
+  Chrysochloridae: Insectivora
+  Macroscelidea: Insectivora
+  Scandentia: Primates
+  Ponginae: Pongidae
+  Gorillini: Pongidae
+  Panina: Pongidae
+  Ailuropodinae: Procyonidae
+  Ailuridae: Procyonidae
+  Mephitidae: Mustelidae
+  Herpestidae: Viverridae
+  Eupleridae: Viverridae
+  # Birds and reptiles
+  Aves: Amniota
+  Testudines: Sauropsida
+  Accipitriformes: Falconiformes
+  Cathartiformes: Falconiformes
+  Suliformes: Pelecaniformes
+  Phaethontiformes: Pelecaniformes
+  Greater flamingo: Ciconiiformes
+  Lesser flamingo: Ciconiiformes
+  Grey heron: Ciconiiformes
+  Little egret: Ciconiiformes
+  Eurasian bittern: Ciconiiformes
+  Shoebill: Ciconiiformes
+  Hamerkop: Ciconiiformes
+  African sacred ibis: Ciconiiformes
+  Scarlet ibis: Ciconiiformes
+  Eurasian spoonbill: Ciconiiformes
+  # Arthropods
+  Termites: Insecta
+  Barklice: Insecta
+  Chewing lice: Insecta
+  Sucking lice: Insecta
+  Auchenorrhyncha: Homoptera
+  Sternorrhyncha: Homoptera
+  Collembola: Insecta
+  Protura: Insecta
+  Diplura: Insecta
+  Pentastomida: Ecdysozoa
+  # Worms and other invertebrates
+  Siboglinidae: Deuterostomia
+  Sipuncula: Spiralia
+  Echiura: Spiralia
+  Acanthocephala: Spiralia
+  Chaetognatha: Deuterostomia
+  Brachiopoda: Lophophorata
+  Phoronida: Lophophorata
+  Bryozoa: Lophophorata
+  Xenoturbella: Free-living flatworms
+  Mint-sauce worm: Free-living flatworms
+drop:
+  - Neomphalina
+  - Psocodea
+  - Eulipotyphla
+  - Afrosoricida
+  - Xenacoelomorpha

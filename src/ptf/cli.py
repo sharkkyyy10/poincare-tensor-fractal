@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import typer
 
 from ptf import __version__, bench, datasets
@@ -24,6 +25,18 @@ def _hierarchy(name: str) -> datasets.Hierarchy:
         return datasets.load(name)
     except KeyError as error:
         raise typer.BadParameter(str(error.args[0])) from error
+
+
+@app.command("datasets")
+def datasets_command() -> None:
+    """List the bundled hierarchies with their size and shape."""
+    for name in datasets.DATASETS:
+        h = datasets.load(name)
+        widest = max(len(c) for c in h.children())
+        typer.echo(
+            f"{name:13s} {len(h):5d} nodes  depth {int(np.max(h.depth)):2d}  widest {widest:4d}  "
+            f"{len(h.closure):6d} ancestor pairs  {h.fingerprint[:12]}"
+        )
 
 
 @app.command("train")
