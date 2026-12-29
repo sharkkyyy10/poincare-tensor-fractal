@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import typer
 
-from ptf import __version__, bench, container, datasets, tt
+from ptf import __version__, bench, container, datasets, mbb, tt
 from ptf import train as training
 from ptf import tune as tuning
-from ptf.eval import average_precision
+from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
@@ -91,6 +91,30 @@ def compress_command(
     typer.echo(f"wrote {out}: {len(data)} bytes (table as fp32: {table.size * 4} bytes)")
 
 
+@app.command("eval")
+def eval_command(
+    file: Path = typer.Argument(..., exists=True, dir_okay=False, help="A .ptf file."),
+) -> None:
+    """Score a .ptf file against the hierarchy it was made from."""
+    try:
+        packed = container.unpack(file.read_bytes())
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+    h = _hierarchy(packed.dataset)
+    if not h.fingerprint.startswith(packed.fingerprint):
+        raise typer.BadParameter(f"the file was made from a different version of '{packed.dataset}'")
+    points = packed.points()
+    mean, low, high = mbb.interval(average_precision(h, points, packed.geometry), 1234)
+    pairs = sample_pairs(h, 10_000, 1234)
+    measured = pair_distance(points, pairs, packed.geometry)
+    drift = distortion(measured, tree_distance(h, pairs), rescale=True)
+    form = "table" if len(packed.arrays) == 1 else "tensor train"
+    typer.echo(f"{packed.dataset}: {packed.nodes} nodes, {packed.geometry} {form}, {packed.fmt}")
+    typer.echo(f"size        {file.stat().st_size} bytes")
+    typer.echo(f"MAP         {mean:.4f} (95% interval {low:.4f} to {high:.4f})")
+    typer.echo(f"distortion  {drift:.4f} against tree distance, after the best global rescaling")
+
+
 @app.command("bench")
 def bench_command(
     quick: bool = typer.Option(False, "--quick/--full", help="Small configuration for CI, or the full one."),
@@ -99,4 +123,4 @@ def bench_command(
     """Run the benchmark and write an MBB file."""
     mode = "quick" if quick else "full"
     bench.run(quick, out, f"ptf bench --{mode} --out results/mbb.json")
-    typer.echo(f"wrote {out}")
+    typer.echo(f"wrote {out} and {out.with_name('frontier.json')}")

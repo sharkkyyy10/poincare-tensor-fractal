@@ -14,7 +14,7 @@ if (select && reading) {
   for (const run of mbb.runs) select.add(new Option(run.method));
   const show = () => {
     const p = mbb.runs[select.selectedIndex]?.points[0];
-    if (p) reading.textContent = `${p.budget} bytes, fidelity ${p.quality.toFixed(4)}`;
+    if (p) reading.textContent = `${p.budget} bytes, MAP ${p.quality.toFixed(4)}`;
   };
   select.addEventListener("change", show);
   show();

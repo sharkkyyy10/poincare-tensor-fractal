@@ -6,7 +6,8 @@ import numpy as np
 import numpy.typing as npt
 import torch
 
-from ptf.datasets import Hierarchy
+from ptf.datasets import Hierarchy, IntArray
+from ptf.rng import rng
 from ptf.train import GEOMETRIES
 
 FloatArray = npt.NDArray[np.float64]
@@ -36,3 +37,46 @@ def average_precision(h: Hierarchy, table: FloatArray, geometry: str, chunk: int
             ranks = (row[None, :] <= relevant[:, None]).sum(axis=1)
             out.append(float((hits / ranks).mean()))
     return np.array(out, dtype=np.float64)
+
+
+def sample_pairs(h: Hierarchy, count: int, seed: int) -> IntArray:
+    """Random pairs of distinct nodes, shape ``(count, 2)``."""
+    gen = rng(seed)
+    first = gen.integers(0, len(h), count)
+    second = (first + gen.integers(1, len(h), count)) % len(h)
+    return np.stack([first, second], axis=1)
+
+
+def tree_distance(h: Hierarchy, pairs: IntArray) -> FloatArray:
+    """Number of edges between the two nodes of every pair."""
+    a, b = pairs[:, 0].copy(), pairs[:, 1].copy()
+    steps = np.zeros(len(pairs))
+    while (moving := a != b).any():
+        # In depth-first numbering the larger id is never an ancestor of the smaller one.
+        lift_a = moving & (a > b)
+        lift_b = moving & (b > a)
+        a[lift_a] = h.parent[a[lift_a]]
+        b[lift_b] = h.parent[b[lift_b]]
+        steps += moving
+    return steps
+
+
+def pair_distance(table: FloatArray, pairs: IntArray, geometry: str) -> FloatArray:
+    """Embedding distance of every pair."""
+    points = torch.from_numpy(table)
+    first, second = torch.from_numpy(pairs[:, 0]), torch.from_numpy(pairs[:, 1])
+    d = GEOMETRIES[geometry].distance(points[first], points[second])
+    return np.asarray(d.numpy(), dtype=np.float64)
+
+
+def distortion(measured: FloatArray, true: FloatArray, rescale: bool = False) -> float:
+    """Mean ``|measured - true| / true``. ``rescale`` first applies the factor that minimises it.
+
+    Embeddings only fix distances up to a unit of length, so comparisons with tree distances need the factor.
+    """
+    ratio = measured / true
+    if rescale:
+        order = np.argsort(ratio)
+        weight = np.cumsum(ratio[order])
+        ratio = ratio / max(ratio[order][np.searchsorted(weight, weight[-1] / 2)], 1e-300)
+    return float(np.abs(ratio - 1).mean())

@@ -2,31 +2,184 @@
   "mbb_version": 1,
   "protocol": "poincare-tensor-fractal",
   "protocol_version": "0.1.0",
-  "task": "scaffold_scalar_storage",
-  "quality_metric": "relative_fidelity",
+  "task": "hierarchy_reconstruction",
+  "quality_metric": "map",
   "budget_unit": "bytes",
   "runs": [
     {
-      "method": "baseline:fp16",
+      "method": "ours",
       "points": [
         {
-          "budget": 10000,
-          "quality": 0.999836,
-          "ci_low": 0.999833,
-          "ci_high": 0.999839,
-          "n": 500
+          "budget": 266,
+          "quality": 0.055309,
+          "ci_low": 0.053806,
+          "ci_high": 0.056736,
+          "n": 2103
+        },
+        {
+          "budget": 644,
+          "quality": 0.79429,
+          "ci_low": 0.78801,
+          "ci_high": 0.799853,
+          "n": 2103
+        },
+        {
+          "budget": 2072,
+          "quality": 0.919933,
+          "ci_low": 0.915324,
+          "ci_high": 0.923913,
+          "n": 2103
+        },
+        {
+          "budget": 5005,
+          "quality": 0.953996,
+          "ci_low": 0.950492,
+          "ci_high": 0.957148,
+          "n": 2103
         }
       ]
     },
     {
-      "method": "baseline:fp32",
+      "method": "baseline:tt_svd",
       "points": [
         {
-          "budget": 20000,
+          "budget": 266,
+          "quality": 0.035897,
+          "ci_low": 0.034481,
+          "ci_high": 0.037395,
+          "n": 2103
+        },
+        {
+          "budget": 644,
+          "quality": 0.053402,
+          "ci_low": 0.0515,
+          "ci_high": 0.055549,
+          "n": 2103
+        },
+        {
+          "budget": 2072,
+          "quality": 0.089133,
+          "ci_low": 0.086695,
+          "ci_high": 0.09178,
+          "n": 2103
+        },
+        {
+          "budget": 5005,
+          "quality": 0.234084,
+          "ci_low": 0.229812,
+          "ci_high": 0.238491,
+          "n": 2103
+        }
+      ]
+    },
+    {
+      "method": "baseline:euclid_tt",
+      "points": [
+        {
+          "budget": 286,
+          "quality": 0.046977,
+          "ci_low": 0.04526,
+          "ci_high": 0.048847,
+          "n": 2103
+        },
+        {
+          "budget": 684,
+          "quality": 0.069537,
+          "ci_low": 0.067711,
+          "ci_high": 0.071622,
+          "n": 2103
+        },
+        {
+          "budget": 2152,
+          "quality": 0.117935,
+          "ci_low": 0.114906,
+          "ci_high": 0.121166,
+          "n": 2103
+        },
+        {
+          "budget": 6761,
+          "quality": 0.277303,
+          "ci_low": 0.273216,
+          "ci_high": 0.28155,
+          "n": 2103
+        }
+      ]
+    },
+    {
+      "method": "baseline:poincare_table",
+      "points": [
+        {
+          "budget": 4255,
+          "quality": 0.29545,
+          "ci_low": 0.290098,
+          "ci_high": 0.301012,
+          "n": 2103
+        },
+        {
+          "budget": 10567,
+          "quality": 0.962598,
+          "ci_low": 0.959548,
+          "ci_high": 0.965443,
+          "n": 2103
+        },
+        {
+          "budget": 21087,
+          "quality": 0.968884,
+          "ci_low": 0.966001,
+          "ci_high": 0.97176,
+          "n": 2103
+        },
+        {
+          "budget": 42127,
+          "quality": 0.967709,
+          "ci_low": 0.964811,
+          "ci_high": 0.970392,
+          "n": 2103
+        }
+      ]
+    },
+    {
+      "method": "baseline:euclid_table",
+      "points": [
+        {
+          "budget": 4255,
+          "quality": 0.070212,
+          "ci_low": 0.068142,
+          "ci_high": 0.072458,
+          "n": 2103
+        },
+        {
+          "budget": 10567,
+          "quality": 0.129631,
+          "ci_low": 0.126514,
+          "ci_high": 0.132734,
+          "n": 2103
+        },
+        {
+          "budget": 21087,
+          "quality": 0.196899,
+          "ci_low": 0.193026,
+          "ci_high": 0.200972,
+          "n": 2103
+        },
+        {
+          "budget": 42127,
+          "quality": 0.729088,
+          "ci_low": 0.722642,
+          "ci_high": 0.73615,
+          "n": 2103
+        }
+      ]
+    },
+    {
+      "method": "baseline:parentheses",
+      "points": [
+        {
+          "budget": 530,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
-          "n": 500
+          "n": 2103
         }
       ]
     }
@@ -36,5 +189,6 @@
     "platform": "linux-x86_64",
     "seed": 1234
   },
-  "generated_by": "ptf bench --full --out results/mbb.json"
+  "generated_by": "ptf bench --full --out results/mbb.json",
+  "dataset": "animals"
 }
