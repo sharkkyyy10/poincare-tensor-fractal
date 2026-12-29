@@ -8,6 +8,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   error, which the required zero-console-errors test rejects. The preview server sends it as a header instead.
 - **MBB validator:** section 12 names `scripts/validate_mbb.py`; the appendix and `check.sh` use
   `scripts/validate_mbb.mjs`, which is the one shipped.
+- **Deploy script:** Cloudflare answers HTTP 202 to an asset upload that is accepted but not the last one, and
+  the appendix version stopped there. `scripts/deploy.sh` now accepts 202. This is its only change.
 - **Commit `716cc0e`** contains phase 1 (hyperbolic geometry and training) but repeats the message of the
   bootstrap commit. Correcting a pushed message needs a force-push, which the project rules forbid.
 

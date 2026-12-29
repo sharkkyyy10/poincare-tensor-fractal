@@ -138,7 +138,7 @@ bash scripts/setup.sh
 | `ptf train` | trains an embedding table, hyperbolic or Euclidean |
 | `ptf compress` | factors, retrains and quantises a table into a `.ptf` file |
 | `ptf eval` | scores a `.ptf` file |
-| `ptf bench --quick` / `--full` | runs the benchmark: seconds, or 17 minutes on 16 threads |
+| `ptf bench --quick` / `--full` | runs the benchmark: seconds, or 17 minutes with 13 workers on 16 threads |
 | `ptf report` | writes the conclusions, the site's copies and the tables above |
 | `ptf export-disk` | builds the browser's data |
 
@@ -161,7 +161,7 @@ bash scripts/setup.sh
 
 - To answer only "who descends from whom", store the tree: two bits per node, no loss. Embeddings earn their bytes when you need distances or a differentiable table.
 - The trains are scored on the hierarchy they were tuned on. This is reconstruction, not prediction of unseen links.
-- The hierarchies have 637 to 5,461 nodes. We make no claim about millions of rows.
+- The hierarchies have 639 to 5,461 nodes. We make no claim about millions of rows.
 - The taxonomy is a curated reading aid, not an authority. The module tree depends on the installed Python version, so its row changes from machine to machine.
 
 ## Privacy
