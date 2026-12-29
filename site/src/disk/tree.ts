@@ -1,13 +1,33 @@
 import { abs2, type C, mobius, ORIGIN, polar } from "./mobius";
 
-/** `disk.json`: a tree in depth-first order and each node's frame relative to its parent. */
-export interface DiskData {
-  dataset: string;
-  labels: string[];
+export const ABSENT = -2;
+
+/** One version of the tree over the shared label list; `parent` is ABSENT for missing nodes. */
+export interface Version {
   parent: number[];
   r: number[];
   theta: number[];
-  quality: { map: number; tree_distortion: number };
+}
+
+/** `disk.json`: two versions of a tree over one list of labels, as frames relative to the parent. */
+export interface DiskData {
+  labels: string[];
+  now: Version & { dataset: string; quality: { map: number; tree_distortion: number } };
+  past: Version & { dataset: string };
+}
+
+/** Present nodes, parents first. */
+export function topDown(parent: number[]): number[] {
+  const kids = new Map<number, number[]>();
+  parent.forEach((p, i) => {
+    if (p === ABSENT) return;
+    const list = kids.get(p);
+    if (list) list.push(i);
+    else kids.set(p, [i]);
+  });
+  const order = [...(kids.get(-1) ?? [])];
+  for (const node of order) order.push(...(kids.get(node) ?? []));
+  return order;
 }
 
 /** A place in the disk with a forward direction: the isometry "turn by `heading`, then carry 0 to `z`". */
@@ -54,15 +74,22 @@ export class Tree {
     this.children = labels.map(() => []);
     this.leaves = labels.map(() => 0);
     this.depth = labels.map(() => 0);
-    for (let i = 1; i < parent.length; i++) {
+    const order = topDown(parent);
+    for (const i of order) {
       const p = parent[i] as number;
+      if (p < 0) continue;
       this.children[p]?.push(i);
       this.depth[i] = (this.depth[p] as number) + 1;
     }
-    for (let i = parent.length - 1; i >= 0; i--) {
+    for (const i of order.reverse()) {
+      const p = parent[i] as number;
       this.leaves[i] = Math.max(1, this.leaves[i] as number);
-      if (i > 0) (this.leaves[parent[i] as number] as number) += this.leaves[i] as number;
+      if (p >= 0) (this.leaves[p] as number) += this.leaves[i] as number;
     }
+  }
+
+  has(node: number): boolean {
+    return this.parent[node] !== ABSENT;
   }
 
   /** From the root down to the node itself. */

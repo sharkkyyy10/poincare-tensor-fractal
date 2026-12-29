@@ -1,4 +1,4 @@
-import type { Tree } from "./tree";
+import { type Tree, topDown } from "./tree";
 
 export const INK = "#1f2328";
 
@@ -17,11 +17,15 @@ export const FAMILIES: { name: string; color: string; roots: string[] }[] = [
 ];
 export const OTHER = "#5b6168";
 
-export function familyColors(tree: Tree): string[] {
+/** Colours by today's classification; nodes that exist only in the other version take theirs from there. */
+export function familyColors(tree: Tree, other: Tree = tree): string[] {
   const own = new Map(FAMILIES.flatMap((f) => f.roots.map((root) => [root, f.color] as const)));
-  const out: string[] = [];
-  tree.labels.forEach((label, i) => {
-    out.push(own.get(label) ?? (i > 0 ? (out[tree.parent[i] as number] as string) : OTHER));
-  });
+  const out = tree.labels.map(() => OTHER);
+  for (const source of [other, tree]) {
+    for (const i of topDown(source.parent)) {
+      const p = source.parent[i] as number;
+      out[i] = own.get(source.labels[i] as string) ?? (p < 0 ? OTHER : (out[p] as string));
+    }
+  }
   return out;
 }

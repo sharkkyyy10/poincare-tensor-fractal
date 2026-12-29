@@ -41,6 +41,19 @@
           <button type="button" id="home" data-testid="home">Back to the root</button>
         </form>
         </search>
+        <div id="versions" hidden>
+          <div class="controls">
+            <label for="time">Classification</label>
+            <span aria-hidden="true">c. 1990</span>
+            <input id="time" data-testid="time" type="range" min="0" max="1" step="0.01" value="1" />
+            <span aria-hidden="true">today</span>
+            <select id="moves" data-testid="moves" aria-label="Branches that moved">
+              <option value="">What moved since 1990?</option>
+            </select>
+            <button type="button" id="replay" data-testid="replay">Replay the move</button>
+            <button type="button" id="share" data-testid="share">Copy link to this view</button>
+          </div>
+        </div>
         <div class="stage">
           <canvas id="disk" data-testid="disk" role="img" aria-label="Poincaré disk showing the animal taxonomy. Drag to move; click a node to centre it. The panel beside it offers the same navigation with the keyboard."></canvas>
           <aside class="panel" aria-label="Selected node">
@@ -51,6 +64,7 @@
           </aside>
         </div>
         <ul class="legend" id="families" aria-label="Colour families"></ul>
+        <p class="note" id="versions-note"></p>
         <p class="note" id="layout-note"></p>
       </section>
 
@@ -106,6 +120,7 @@
           <li><a href="https://arxiv.org/abs/1705.08039">Poincaré embeddings</a> (Nickel and Kiela, 2017) and <a href="https://arxiv.org/abs/1804.01882">hyperbolic entailment cones</a> (Ganea et al., 2018).</li>
           <li><a href="https://doi.org/10.1137/090752286">Tensor-train decomposition</a> (Oseledets, 2011) and TT-compressed embedding tables (<a href="https://arxiv.org/abs/1901.10787">Hrinchuk et al., 2019</a>; <a href="https://arxiv.org/abs/2101.11714">TT-Rec</a>, 2021).</li>
           <li>Low-bit quantisation of embeddings.</li>
+          <li>The comparison of two classifications stands on tree-diff algorithms and hyperbolic visualisation. Its value is execution, not novelty.</li>
           <li>The disk browser follows the <a href="https://doi.org/10.1145/223904.223956">hyperbolic browser</a> (Lamping, Rao and Pirolli, 1995); its layout follows <a href="https://doi.org/10.1007/978-3-642-25878-7_34">Sarkar's construction</a> (2011).</li>
         </ul>
         <p>What we add is the measurement: one loss, one file format and one metric across geometries, ranks and number formats, with the lossless tree on the same chart.</p>

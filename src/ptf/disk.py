@@ -118,19 +118,6 @@ def quality(h: Hierarchy, z: ComplexArray) -> dict[str, float]:
     }
 
 
-def export(h: Hierarchy) -> dict[str, Any]:
-    """The browser's data file."""
-    frame = np.round(frames(h), 6)
-    return {
-        "dataset": h.name,
-        "labels": list(h.labels),
-        "parent": h.parent.tolist(),
-        "r": frame[:, 0].tolist(),
-        "theta": frame[:, 1].tolist(),
-        "quality": quality(h, place(h.parent, frame)),
-    }
-
-
 def vectors(count: int = 40) -> dict[str, Any]:
     """Reference values that keep the browser's geometry in step with this module."""
     gen = rng(7)

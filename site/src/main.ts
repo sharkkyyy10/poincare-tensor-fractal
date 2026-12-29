@@ -20,7 +20,7 @@ const mayAnimate = watchMotion();
 async function figure(): Promise<void> {
   const data = await getJson<DiskData>("/data/disk.json");
   await document.fonts.load('16px "Newsreader"');
-  const browser = new Browser(data, need, mayAnimate);
+  const browser = new Browser(data, need, mayAnimate, __MOONSHOT__);
   browser.start();
 }
 

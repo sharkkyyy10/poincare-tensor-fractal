@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from ptf import disk
-from ptf.datasets import Hierarchy, animals, balanced, catalogue
+from ptf import align, disk
+from ptf.datasets import Hierarchy, animals, animals_1990, balanced, catalogue
 
 
 @cache
@@ -53,9 +53,11 @@ def test_frames_give_the_edge_lengths() -> None:
 
 def test_committed_browser_files_are_current() -> None:
     committed = json.loads(Path("site/public/data/disk.json").read_text(encoding="utf-8"))
-    fresh = disk.export(animals())
-    for name in ("labels", "parent", "r", "theta"):
-        assert committed[name] == fresh[name]
-    assert committed["quality"] == pytest.approx(fresh["quality"], abs=2e-4)
+    fresh = align.export(animals_1990(), animals())
+    assert committed["labels"] == fresh["labels"]
+    for version in ("now", "past"):
+        for name in ("parent", "r", "theta"):
+            assert committed[version][name] == fresh[version][name]
+        assert committed[version]["quality"] == pytest.approx(fresh[version]["quality"], abs=2e-4)
     vectors = json.loads(Path("site/tests/fixtures/mobius.json").read_text(encoding="utf-8"))
     assert np.allclose(vectors["mobius"], disk.vectors()["mobius"], atol=1e-12)

@@ -6,6 +6,8 @@ Hierarchies embedded in the Poincaré ball, factored with tensor trains, retrain
 
 **Live:** https://poincare-tensor-fractal.shantpaulchanditala.workers.dev
 
+![The animal taxonomy in the Poincaré disk, with the whales moving from Laurasiatheria to Artiodactyla](docs/disk.png)
+
 ## What it is, and what it is not
 
 A tuned hyperbolic tensor train stores the ancestor structure of 2,104 animals and groups in 5,005 bytes with a mean average precision (MAP) of 0.954. The same pipeline in flat space reaches 0.277 in 6,761 bytes. Three findings carry the project:
@@ -113,7 +115,11 @@ Shuffling costs 0.15 to 0.21 MAP from rank 4 on. Guessing the ids just before a 
 ## The disk browser
 
 - Drag any branch to the centre and it opens. Search, the side panel and the tour do the same, and the panel works with the keyboard alone.
+- **Two versions of the tree.** Slide between a textbook classification from around 1990 and today's, and watch the moved branches fly to their new place. Both versions share one layout, so nothing moves that did not change.
+- **Exact links.** The address holds the full view: node, position, rotation and version.
 - The layout is constructed, not trained; the page states its scores.
+
+The version comparison is on by default. Build with `MOONSHOT=0` to leave it out.
 
 ## Quickstart
 
@@ -149,6 +155,7 @@ bash scripts/setup.sh
 - [Tensor-train decomposition](https://doi.org/10.1137/090752286) (Oseledets, 2011) and TT-compressed embedding tables ([Hrinchuk et al., 2019](https://arxiv.org/abs/1901.10787); [TT-Rec](https://arxiv.org/abs/2101.11714), 2021).
 - Low-bit quantisation of embeddings.
 - The [hyperbolic browser](https://doi.org/10.1145/223904.223956) (Lamping, Rao and Pirolli, 1995) and [Sarkar's construction](https://doi.org/10.1007/978-3-642-25878-7_34) (2011) for the disk.
+- Tree-diff algorithms and hyperbolic visualisation for the version comparison. Its value is execution, not novelty.
 
 ## Honest limits
 

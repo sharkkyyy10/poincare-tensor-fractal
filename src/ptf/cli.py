@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import typer
 
-from ptf import __version__, bench, container, datasets, disk, mbb, report, tt
+from ptf import __version__, align, bench, container, datasets, disk, mbb, report, tt
 from ptf import train as training
 from ptf import tune as tuning
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
@@ -148,14 +148,17 @@ def report_command(
 @app.command("export-disk")
 def export_disk_command(
     dataset: str = typer.Option("animals", help="Dataset name."),
+    since: str = typer.Option("", help="An earlier version to compare with; empty for the dataset's own."),
     dim: int = typer.Option(2, min=2, max=2, help="The disk has two dimensions."),
     out: Path = typer.Option(Path("site/public/data/disk.json"), help="Where to write the browser's data."),
 ) -> None:
     """Build the 2-d embedding for the browser."""
-    data = disk.export(_hierarchy(dataset))
+    now = _hierarchy(dataset)
+    then = _hierarchy(since or (f"{dataset}-1990" if f"{dataset}-1990" in datasets.DATASETS else dataset))
+    data = align.export(then, now)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    typer.echo(f"wrote {out}: {len(data['labels'])} nodes, {data['quality']}")
+    typer.echo(f"wrote {out}: {len(data['labels'])} nodes, {data['now']['quality']}")
 
 
 @app.command("export-vectors")
