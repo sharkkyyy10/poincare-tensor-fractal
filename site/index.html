@@ -10,22 +10,153 @@
     <title>Poincaré Tensor Fractal: trees that fit in a few kilobytes</title>
     <meta name="description" content="Hierarchies embedded in hyperbolic space, factored with tensor trains, explored in an endless Poincaré-disk browser." />
     <meta name="theme-color" content="#0E7490" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Poincaré Tensor Fractal" />
+    <meta property="og:description" content="Dive through 2,104 animals in an endless hyperbolic disk, and see how few bytes a tree needs." />
+    <meta property="og:url" content="https://poincare-tensor-fractal.shantpaulchanditala.workers.dev/" />
+    <meta property="og:image" content="https://poincare-tensor-fractal.shantpaulchanditala.workers.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
+    <a class="skip" href="#figure">Skip to the figure</a>
     <main>
-      <header>
+      <header class="hero">
         <p class="kicker">Meaning Budget Lab · Poincaré Tensor Fractal</p>
         <h1>Trees fit in hyperbolic space.</h1>
-        <p class="claim">Then they fit in a few kilobytes.</p>
+        <p class="claim">Then they fit in a few kilobytes. Drag any branch to the centre and it opens; there is always more room at the rim.</p>
       </header>
+
+      <section id="figure" class="figure" aria-labelledby="figure-title">
+        <h2 id="figure-title" class="visually-hidden">The animal kingdom in the Poincaré disk</h2>
+        <search>
+        <form class="controls" id="search-form">
+          <label for="search">Find an animal or a group</label>
+          <input id="search" data-testid="search" type="search" list="names" placeholder="Snow leopard, Cetacea, octopus…" autocomplete="off" />
+          <datalist id="names"></datalist>
+          <button type="submit">Go</button>
+          <button type="button" id="tour" data-testid="tour">Take the tour</button>
+          <button type="button" id="home" data-testid="home">Back to the root</button>
+        </form>
+        </search>
+        <div class="stage">
+          <canvas id="disk" data-testid="disk" role="img" aria-label="Poincaré disk showing the animal taxonomy. Drag to move; click a node to centre it. The panel beside it offers the same navigation with the keyboard."></canvas>
+          <aside class="panel" aria-label="Selected node">
+            <ol class="path" id="path" aria-label="Path from the root"></ol>
+            <h3 id="node-name" data-testid="node-name" aria-live="polite">Animalia</h3>
+            <p id="node-facts" class="note"></p>
+            <ul class="children" id="children" aria-label="Members"></ul>
+          </aside>
+        </div>
+        <ul class="legend" id="families" aria-label="Colour families"></ul>
+        <p class="note" id="layout-note"></p>
+      </section>
+
+      <section aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>
+          Distances in hyperbolic space grow the way trees do, so a hierarchy embeds there in a handful of dimensions. We
+          train Poincaré embeddings of four hierarchies, factor the tables with tensor trains, and measure how well
+          each file still ranks every node's ancestors. Factoring alone destroys the hierarchy. Retraining the small
+          factors on the hierarchy loss brings it back. We compare against the same pipeline in flat space,
+          against plain tables that get the same retraining, and against the tree itself written in two bits per node. A side experiment asks whether continued fractions can beat ordinary number formats.
+        </p>
+      </section>
+
+      <section aria-labelledby="method">
+        <h2 id="method">Method</h2>
+        <figure class="diagram">
+          <svg viewBox="0 0 760 190" role="img" aria-labelledby="diagram-title">
+            <title id="diagram-title">Hierarchy, trained table, tensor-train cores, tuned and quantised file</title>
+            <g class="d-box"><rect x="6" y="30" width="160" height="130" rx="8" /><text x="86" y="62">Hierarchy</text><text x="86" y="90" class="d-small">ids in depth-first</text><text x="86" y="108" class="d-small">order, all ancestor</text><text x="86" y="126" class="d-small">pairs as positives</text></g>
+            <g class="d-box"><rect x="204" y="30" width="160" height="130" rx="8" /><text x="284" y="62">Table n × d</text><text x="284" y="90" class="d-small">Riemannian SGD,</text><text x="284" y="108" class="d-small">stored as tangent</text><text x="284" y="126" class="d-small">vectors at the origin</text></g>
+            <g class="d-box"><rect x="402" y="30" width="160" height="130" rx="8" /><text x="482" y="62">Four cores</text><text x="482" y="90" class="d-small">rows folded into</text><text x="482" y="108" class="d-small">n₁ × n₂ × n₃,</text><text x="482" y="126" class="d-small">TT-SVD at rank r</text></g>
+            <g class="d-box accent"><rect x="600" y="30" width="154" height="130" rx="8" /><text x="677" y="62">Tuned file</text><text x="677" y="90" class="d-small">cores retrained on</text><text x="677" y="108" class="d-small">the hierarchy loss,</text><text x="677" y="126" class="d-small">then int8</text></g>
+            <g class="d-arrow"><line x1="168" y1="95" x2="200" y2="95" /><path d="M192 90l8 5l-8 5" /><line x1="366" y1="95" x2="398" y2="95" /><path d="M390 90l8 5l-8 5" /><line x1="564" y1="95" x2="596" y2="95" /><path d="M588 90l8 5l-8 5" /></g>
+          </svg>
+        </figure>
+        <ol class="steps">
+          <li><strong>Embed.</strong> Every node should be closer to its ancestors than to ten sampled strangers. The gradient is rescaled by the hyperbolic metric. A Euclidean twin uses the same loss, sampler and schedule, with its own tuned learning rate.</li>
+          <li><strong>Factor.</strong> Row numbers become three digits. Because ids are depth-first, the digits address ever smaller subtrees, and four small cores replace the table.</li>
+          <li><strong>Tune.</strong> TT-SVD minimises squared error, which is the wrong goal here. A short run of Adam moves the cores to minimise the hierarchy loss instead.</li>
+          <li><strong>Score.</strong> For each node, all others are ranked by distance, and its true ancestors should come first: mean average precision (MAP). Ties count against us. Sizes are those of real files.</li>
+        </ol>
+      </section>
+
       <section aria-labelledby="results">
-        <h2 id="results">Scaffold results</h2>
-        <label for="method">Storage format</label>
-        <select id="method" data-testid="method"></select>
-        <p data-testid="reading" id="reading" aria-live="polite"></p>
+        <h2 id="results">Results</h2>
+        <p id="summary" data-testid="summary">Loading the committed results…</p>
+        <div class="controls">
+          <label for="dataset">Hierarchy</label>
+          <select id="dataset" data-testid="dataset"></select>
+        </div>
+        <div id="size-chart" data-testid="size-chart"></div>
+        <details><summary>Show the numbers</summary><div id="size-table" class="table-host"></div></details>
+        <h3 id="fractions">Do continued fractions help?</h3>
+        <div id="fraction-chart"></div>
+      </section>
+
+      <section aria-labelledby="prior">
+        <h2 id="prior">Prior art and what is different</h2>
+        <p>Novelty status: we found no defensible new technique here; this is a reproduction and benchmark study.</p>
+        <ul>
+          <li><a href="https://arxiv.org/abs/1705.08039">Poincaré embeddings</a> (Nickel and Kiela, 2017) and <a href="https://arxiv.org/abs/1804.01882">hyperbolic entailment cones</a> (Ganea et al., 2018).</li>
+          <li><a href="https://doi.org/10.1137/090752286">Tensor-train decomposition</a> (Oseledets, 2011) and TT-compressed embedding tables (<a href="https://arxiv.org/abs/1901.10787">Hrinchuk et al., 2019</a>; <a href="https://arxiv.org/abs/2101.11714">TT-Rec</a>, 2021).</li>
+          <li>Low-bit quantisation of embeddings.</li>
+          <li>The disk browser follows the <a href="https://doi.org/10.1145/223904.223956">hyperbolic browser</a> (Lamping, Rao and Pirolli, 1995); its layout follows <a href="https://doi.org/10.1007/978-3-642-25878-7_34">Sarkar's construction</a> (2011).</li>
+        </ul>
+        <p>What we add is the measurement: one loss, one file format and one metric across geometries, ranks and number formats, with the lossless tree on the same chart.</p>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Honest limits</h2>
+        <ul>
+          <li>If you only need to know who descends from whom, store the tree: two bits per node, no loss. Embeddings earn their bytes when you need distances or a differentiable table.</li>
+          <li id="order-limit">Node ids are depth-first, and that order carries information the file size does not show.</li>
+          <li>Low rank is tested on hierarchies of 637 to 5,461 nodes. We make no claim about millions of rows.</li>
+          <li>MAP is measured on the hierarchy the cores were tuned on. This is reconstruction, not prediction of unseen links.</li>
+          <li>The taxonomy is a curated reading aid, not an authority. The module tree depends on the installed Python version.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <p>The page is static. Searches and clicks stay in your browser; there are no cookies, analytics or third-party requests.</p>
+      </section>
+
+      <section aria-labelledby="reproduce">
+        <h2 id="reproduce">Reproduce</h2>
+        <pre><code>git clone https://github.com/sharkkyyy10/poincare-tensor-fractal
+cd poincare-tensor-fractal
+bash scripts/setup.sh
+.venv/bin/ptf train --dataset animals --dim 10 --out runs/animals.pt
+.venv/bin/ptf compress runs/animals.pt --tt-rank 8 \
+    --quant int8 --out runs/animals.ptf
+.venv/bin/ptf eval runs/animals.ptf
+.venv/bin/ptf bench --full --out results/mbb.json
+bash scripts/check.sh</code></pre>
+      </section>
+
+      <section aria-labelledby="cite">
+        <h2 id="cite">Cite</h2>
+        <p>See <a href="https://github.com/sharkkyyy10/poincare-tensor-fractal/blob/main/CITATION.cff">CITATION.cff</a> in the repository.</p>
       </section>
     </main>
+    <footer>
+      <p>
+        Part of the Meaning Budget programme. Sibling repositories:
+        <a href="https://github.com/sharkkyyy10/graphdiet">GraphDiet</a>,
+        <a href="https://github.com/sharkkyyy10/chronos-reverse">ChronosReverse</a>,
+        <a href="https://github.com/sharkkyyy10/laplace-daemon">Laplace Daemon</a>,
+        <a href="https://github.com/sharkkyyy10/holographic-eigen-lattice">Holographic Eigen-Lattice</a>,
+        <a href="https://github.com/sharkkyyy10/neuro-symbolic-origami">Neuro-Symbolic Origami</a>,
+        <a href="https://github.com/sharkkyyy10/semantic-interceptor">Semantic Interceptor</a>,
+        <a href="https://github.com/sharkkyyy10/semantic-ca-graph-pruning">Semantic CA Graph Pruning</a>.
+        Source: <a href="https://github.com/sharkkyyy10/poincare-tensor-fractal">github.com/sharkkyyy10/poincare-tensor-fractal</a>.
+      </p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

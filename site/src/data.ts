@@ -6,17 +6,34 @@ export interface MbbPoint {
   n: number;
 }
 
-export interface MbbRun {
-  method: string;
-  points: MbbPoint[];
+export interface Mbb {
+  dataset: string;
+  runs: { method: string; points: MbbPoint[] }[];
+  generated_by: string;
 }
 
-export interface Mbb {
-  task: string;
-  quality_metric: string;
-  budget_unit: string;
-  runs: MbbRun[];
+/** One measured configuration of `frontier.json`. */
+export interface Row {
+  dataset: string;
+  kind: "table" | "table_tuned" | "tt" | "tt_svd" | "tt_shuffled" | "parentheses" | "id_order";
+  geometry: "poincare" | "euclidean" | "none";
+  dim: number;
+  rank: number;
+  format: string;
+  bytes: number;
+  values: number;
+  bits_per_value: number;
+  map: number;
+  ci_low: number;
+  ci_high: number;
+  tree_distortion: number | null;
+}
+
+export interface Frontier {
   generated_by: string;
+  minutes: number;
+  datasets: Record<string, { nodes: number; mean_depth: number; max_depth: number }>;
+  rows: Row[];
 }
 
 export async function getJson<T>(path: string): Promise<T> {

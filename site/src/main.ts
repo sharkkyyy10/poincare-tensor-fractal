@@ -3,19 +3,57 @@ import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
-import { getJson, type Mbb } from "./data";
+import { type Frontier, getJson, type Mbb } from "./data";
+import { Browser } from "./disk/browser";
+import type { DiskData } from "./disk/tree";
 import { watchMotion } from "./motion";
+import { fractionChart, select, sizeChart, summary } from "./results";
 
-watchMotion();
-const select = document.querySelector<HTMLSelectElement>("#method");
-const reading = document.querySelector<HTMLElement>("#reading");
-if (select && reading) {
-  const mbb = await getJson<Mbb>("/data/mbb.json");
-  for (const run of mbb.runs) select.add(new Option(run.method));
-  const show = () => {
-    const p = mbb.runs[select.selectedIndex]?.points[0];
-    if (p) reading.textContent = `${p.budget} bytes, MAP ${p.quality.toFixed(4)}`;
-  };
-  select.addEventListener("change", show);
-  show();
+function need<T extends Element>(selector: string): T {
+  const node = document.querySelector<T>(selector);
+  if (!node) throw new Error(`missing element ${selector}`);
+  return node;
 }
+
+const mayAnimate = watchMotion();
+
+async function figure(): Promise<void> {
+  const data = await getJson<DiskData>("/data/disk.json");
+  await document.fonts.load('16px "Newsreader"');
+  const browser = new Browser(data, need, mayAnimate);
+  browser.start();
+}
+
+async function results(): Promise<void> {
+  const [mbb, frontier] = await Promise.all([
+    getJson<Mbb>("/data/mbb.json"),
+    getJson<Frontier>("/data/frontier.json"),
+  ]);
+  summary(need("#summary"), mbb, frontier);
+  const picker = need<HTMLSelectElement>("#dataset");
+  for (const [name, d] of Object.entries(frontier.datasets)) {
+    picker.add(new Option(`${name} (${d.nodes.toLocaleString("en")} nodes)`, name));
+  }
+  picker.value = mbb.dataset;
+  const draw = () => sizeChart(need("#size-chart"), need("#size-table"), frontier, picker.value);
+  picker.addEventListener("change", draw);
+  draw();
+  fractionChart(need("#fraction-chart"), frontier, mbb.dataset, 16);
+  const own = select(frontier.rows, mbb.dataset, {
+    kind: "tt",
+    geometry: "poincare",
+    dim: 10,
+    format: "int8",
+    rank: 16,
+  })[0];
+  const shuffled = select(frontier.rows, mbb.dataset, { kind: "tt_shuffled", rank: 16 })[0];
+  const bare = select(frontier.rows, mbb.dataset, { kind: "id_order" })[0];
+  if (own && shuffled && bare) {
+    need("#order-limit").textContent =
+      `Node ids are depth-first, and that order carries information the file size does not show. With shuffled ids, ` +
+      `rank 16 falls from MAP ${own.map.toFixed(3)} to ${shuffled.map.toFixed(3)}. Guessing the ids just before ` +
+      `a node as its ancestors already scores ${bare.map.toFixed(3)} with no file at all.`;
+  }
+}
+
+await Promise.all([figure(), results()]);

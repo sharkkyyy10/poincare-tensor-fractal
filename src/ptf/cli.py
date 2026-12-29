@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
 import typer
 
-from ptf import __version__, bench, container, datasets, mbb, tt
+from ptf import __version__, bench, container, datasets, disk, mbb, tt
 from ptf import train as training
 from ptf import tune as tuning
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
@@ -124,3 +125,25 @@ def bench_command(
     mode = "quick" if quick else "full"
     bench.run(quick, out, f"ptf bench --{mode} --out results/mbb.json")
     typer.echo(f"wrote {out} and {out.with_name('frontier.json')}")
+
+
+@app.command("export-disk")
+def export_disk_command(
+    dataset: str = typer.Option("animals", help="Dataset name."),
+    dim: int = typer.Option(2, min=2, max=2, help="The disk has two dimensions."),
+    out: Path = typer.Option(Path("site/public/data/disk.json"), help="Where to write the browser's data."),
+) -> None:
+    """Build the 2-d embedding for the browser."""
+    data = disk.export(_hierarchy(dataset))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    typer.echo(f"wrote {out}: {len(data['labels'])} nodes, {data['quality']}")
+
+
+@app.command("export-vectors")
+def export_vectors_command(
+    out: Path = typer.Option(Path("site/tests/fixtures/mobius.json"), help="Where to write the vectors."),
+) -> None:
+    """Write reference values for the browser's geometry tests."""
+    out.write_text(json.dumps(disk.vectors()) + "\n", encoding="utf-8")
+    typer.echo(f"wrote {out}")

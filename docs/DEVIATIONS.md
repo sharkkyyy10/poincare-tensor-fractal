@@ -40,5 +40,10 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   distances of the uncompressed table.
 - **Two extra baselines** the plan does not ask for: the bare tree in two bits per node, which is lossless, and
   the node numbering alone. A shuffled-id control measures what the depth-first numbering contributes.
-- **Extra modules:** `rng.py`, `mbb.py`, `container.py` (the `.ptf` file), `succinct.py`
-  and `tune.py`.
+- **Extra modules:** `rng.py`, `mbb.py`, `container.py` (the `.ptf` file), `succinct.py`, `tune.py`, and
+  `disk.py`.
+
+## Browser
+
+- **The disk layout is constructed, not trained.** A trained two-dimensional embedding ranks ancestors better but
+  distorts tree distances far more and lets branches overlap. The site states the scores of the layout it draws.
