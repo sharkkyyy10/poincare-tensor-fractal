@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import typer
 
-from ptf import __version__, bench, container, datasets, disk, mbb, tt
+from ptf import __version__, bench, container, datasets, disk, mbb, report, tt
 from ptf import train as training
 from ptf import tune as tuning
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
@@ -125,6 +125,24 @@ def bench_command(
     mode = "quick" if quick else "full"
     bench.run(quick, out, f"ptf bench --{mode} --out results/mbb.json")
     typer.echo(f"wrote {out} and {out.with_name('frontier.json')}")
+
+
+@app.command("report")
+def report_command(
+    results: Path = typer.Option(Path("results"), help="Folder that holds mbb.json and frontier.json."),
+    site: Path = typer.Option(Path("site/public/data"), help="Folder that receives the site's copies."),
+    readme: Path = typer.Option(Path("README.md"), help="Document whose marked tables are filled in."),
+) -> None:
+    """Draw the conclusions from the results: report.json, the site's copies and the README's tables."""
+    frontier = json.loads((results / "frontier.json").read_text(encoding="utf-8"))
+    built = report.build(frontier)
+    (results / "report.json").write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
+    for name in ("mbb.json", "frontier.json", "report.json"):
+        (site / name).write_bytes((results / name).read_bytes())
+    readme.write_text(
+        report.fill(readme.read_text(encoding="utf-8"), report.markdown(frontier, built)), encoding="utf-8"
+    )
+    typer.echo(f"wrote {results / 'report.json'}, the copies in {site} and the tables in {readme}")
 
 
 @app.command("export-disk")

@@ -40,8 +40,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   distances of the uncompressed table.
 - **Two extra baselines** the plan does not ask for: the bare tree in two bits per node, which is lossless, and
   the node numbering alone. A shuffled-id control measures what the depth-first numbering contributes.
-- **Extra modules:** `rng.py`, `mbb.py`, `container.py` (the `.ptf` file), `succinct.py`, `tune.py`, and
-  `disk.py`.
+- **Extra modules:** `rng.py`, `mbb.py`, `container.py` (the `.ptf` file), `succinct.py`, `tune.py`, `disk.py`
+  and `report.py`.
 
 ## Browser
 

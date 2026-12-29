@@ -1,5 +1,5 @@
 import { type ChartPoint, lineChart, type Series, table } from "./chart";
-import type { Frontier, Mbb, Row } from "./data";
+import type { Frontier, Mbb, Report, Row } from "./data";
 
 interface Method {
   key: string;
@@ -160,4 +160,22 @@ export function summary(host: HTMLElement, mbb: Mbb, data: Frontier): void {
     `A plain hyperbolic table with the same tuning reaches ${wide.map.toFixed(3)}, but needs ${size(wide)}. ` +
     `In flat space the train stops at ${flat.map.toFixed(3)}, and without tuning at ${plain.map.toFixed(3)}. ` +
     `The bare tree answers ancestor queries perfectly in ${size(tree)}, but it is not a table of vectors.`;
+}
+
+/** The measured answer to the continued-fraction question. */
+export function verdict(report: Report): string {
+  const integers = report.fractions.filter((f) => f.format.startsWith("int"));
+  const wins = integers.reduce((sum, f) => sum + f.wins, 0);
+  const cases = integers.reduce((sum, f) => sum + f.cases, 0);
+  const int8 = report.fractions.find((f) => f.format === "int8");
+  const half = report.fractions.find((f) => f.format === "fp16");
+  if (!int8 || !half) return "";
+  const bits = (f: { median_bits: number | null }) =>
+    f.median_bits === null ? "never matched it" : `needed a median of ${f.median_bits} bits per value`;
+  return (
+    `${wins === 0 ? "No." : wins < cases / 2 ? "Rarely." : "Often."} Continued fractions matched a plain integer format with fewer bits in ` +
+    `${wins} of ${cases} cases. Against int8 they ${bits(int8)}. They use fewer bits than fp16 in ${half.wins} of ` +
+    `${half.cases} cases, but plain integers match fp16 with a median of ${half.plain_bits} bits. Theory agrees: for a typical number, ` +
+    "each quotient costs about as many bits as the precision it adds, so there is nothing to gain."
+  );
 }

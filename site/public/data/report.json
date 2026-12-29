@@ -1,0 +1,441 @@
+{
+  "generated_by": "ptf report",
+  "winners": {
+    "animals": [
+      {
+        "budget": 512,
+        "winner": "ours",
+        "map": 0.055309,
+        "bytes": 266,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.046977,
+        "clear": true,
+        "best_flat_map": 0.046977
+      },
+      {
+        "budget": 1024,
+        "winner": "ours",
+        "map": 0.79429,
+        "bytes": 644,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.069537,
+        "clear": true,
+        "best_flat_map": 0.069537
+      },
+      {
+        "budget": 2048,
+        "winner": "ours",
+        "map": 0.79429,
+        "bytes": 644,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.069537,
+        "clear": true,
+        "best_flat_map": 0.069537
+      },
+      {
+        "budget": 4096,
+        "winner": "ours",
+        "map": 0.919933,
+        "bytes": 2072,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.117935,
+        "clear": true,
+        "best_flat_map": 0.117935
+      },
+      {
+        "budget": 8192,
+        "winner": "ours",
+        "map": 0.953996,
+        "bytes": 5005,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.29545,
+        "clear": true,
+        "best_flat_map": 0.277303
+      },
+      {
+        "budget": 16384,
+        "winner": "baseline:poincare_table",
+        "map": 0.962598,
+        "bytes": 10567,
+        "runner_up": "ours",
+        "runner_up_map": 0.953996,
+        "clear": true,
+        "best_flat_map": 0.277303
+      },
+      {
+        "budget": 32768,
+        "winner": "baseline:poincare_table",
+        "map": 0.968884,
+        "bytes": 21087,
+        "runner_up": "ours",
+        "runner_up_map": 0.953996,
+        "clear": true,
+        "best_flat_map": 0.277303
+      }
+    ],
+    "catalogue": [
+      {
+        "budget": 512,
+        "winner": "baseline:euclid_tt",
+        "map": 0.09754,
+        "bytes": 284,
+        "runner_up": "ours",
+        "runner_up_map": 0.091908,
+        "clear": false,
+        "best_flat_map": 0.09754
+      },
+      {
+        "budget": 1024,
+        "winner": "ours",
+        "map": 0.768832,
+        "bytes": 630,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.118485,
+        "clear": true,
+        "best_flat_map": 0.118485
+      },
+      {
+        "budget": 2048,
+        "winner": "ours",
+        "map": 0.895232,
+        "bytes": 2010,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.118485,
+        "clear": true,
+        "best_flat_map": 0.118485
+      },
+      {
+        "budget": 4096,
+        "winner": "ours",
+        "map": 0.895232,
+        "bytes": 2010,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.183297,
+        "clear": true,
+        "best_flat_map": 0.160179
+      },
+      {
+        "budget": 8192,
+        "winner": "ours",
+        "map": 0.950773,
+        "bytes": 4863,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.286498,
+        "clear": true,
+        "best_flat_map": 0.286498
+      },
+      {
+        "budget": 16384,
+        "winner": "ours",
+        "map": 0.950773,
+        "bytes": 4863,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.932658,
+        "clear": true,
+        "best_flat_map": 0.286498
+      },
+      {
+        "budget": 32768,
+        "winner": "ours",
+        "map": 0.950773,
+        "bytes": 4863,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.934408,
+        "clear": true,
+        "best_flat_map": 0.286498
+      }
+    ],
+    "modules": [
+      {
+        "budget": 512,
+        "winner": "ours",
+        "map": 0.953065,
+        "bytes": 472,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.099924,
+        "clear": true,
+        "best_flat_map": 0.099924
+      },
+      {
+        "budget": 1024,
+        "winner": "ours",
+        "map": 0.953065,
+        "bytes": 472,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.099924,
+        "clear": true,
+        "best_flat_map": 0.099924
+      },
+      {
+        "budget": 2048,
+        "winner": "ours",
+        "map": 0.993918,
+        "bytes": 1408,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.531694,
+        "clear": true,
+        "best_flat_map": 0.160021
+      },
+      {
+        "budget": 4096,
+        "winner": "baseline:poincare_table",
+        "map": 0.999434,
+        "bytes": 3242,
+        "runner_up": "ours",
+        "runner_up_map": 0.997562,
+        "clear": true,
+        "best_flat_map": 0.50879
+      },
+      {
+        "budget": 8192,
+        "winner": "baseline:poincare_table",
+        "map": 0.999521,
+        "bytes": 6437,
+        "runner_up": "ours",
+        "runner_up_map": 0.997562,
+        "clear": true,
+        "best_flat_map": 0.50879
+      },
+      {
+        "budget": 16384,
+        "winner": "baseline:poincare_table",
+        "map": 0.999826,
+        "bytes": 12827,
+        "runner_up": "baseline:euclid_table",
+        "runner_up_map": 0.999782,
+        "clear": false,
+        "best_flat_map": 0.999782
+      },
+      {
+        "budget": 32768,
+        "winner": "baseline:poincare_table",
+        "map": 0.999826,
+        "bytes": 12827,
+        "runner_up": "baseline:euclid_table",
+        "runner_up_map": 0.999782,
+        "clear": false,
+        "best_flat_map": 0.999782
+      }
+    ],
+    "balanced": [
+      {
+        "budget": 512,
+        "winner": "baseline:euclid_tt",
+        "map": 0.071387,
+        "bytes": 333,
+        "runner_up": "ours",
+        "runner_up_map": 0.052155,
+        "clear": true,
+        "best_flat_map": 0.071387
+      },
+      {
+        "budget": 1024,
+        "winner": "ours",
+        "map": 0.501328,
+        "bytes": 809,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.091163,
+        "clear": true,
+        "best_flat_map": 0.091163
+      },
+      {
+        "budget": 2048,
+        "winner": "ours",
+        "map": 0.501328,
+        "bytes": 809,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.091163,
+        "clear": true,
+        "best_flat_map": 0.091163
+      },
+      {
+        "budget": 4096,
+        "winner": "ours",
+        "map": 0.723163,
+        "bytes": 2689,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.115991,
+        "clear": true,
+        "best_flat_map": 0.115991
+      },
+      {
+        "budget": 8192,
+        "winner": "ours",
+        "map": 0.837481,
+        "bytes": 8117,
+        "runner_up": "baseline:tt_svd",
+        "runner_up_map": 0.121876,
+        "clear": true,
+        "best_flat_map": 0.115991
+      },
+      {
+        "budget": 16384,
+        "winner": "ours",
+        "map": 0.837481,
+        "bytes": 8117,
+        "runner_up": "baseline:euclid_tt",
+        "runner_up_map": 0.215314,
+        "clear": true,
+        "best_flat_map": 0.215314
+      },
+      {
+        "budget": 32768,
+        "winner": "baseline:poincare_table",
+        "map": 0.941433,
+        "bytes": 27353,
+        "runner_up": "ours",
+        "runner_up_map": 0.837481,
+        "clear": true,
+        "best_flat_map": 0.215314
+      }
+    ]
+  },
+  "fractions": [
+    {
+      "format": "int5",
+      "cases": 16,
+      "matched": 16,
+      "wins": 0,
+      "median_bits": 8.2,
+      "plain_bits": 5.0
+    },
+    {
+      "format": "int6",
+      "cases": 16,
+      "matched": 16,
+      "wins": 0,
+      "median_bits": 10.1,
+      "plain_bits": 6.0
+    },
+    {
+      "format": "int7",
+      "cases": 16,
+      "matched": 16,
+      "wins": 0,
+      "median_bits": 12.2,
+      "plain_bits": 7.0
+    },
+    {
+      "format": "int8",
+      "cases": 16,
+      "matched": 16,
+      "wins": 0,
+      "median_bits": 12.2,
+      "plain_bits": 8.0
+    },
+    {
+      "format": "fp16",
+      "cases": 16,
+      "matched": 16,
+      "wins": 16,
+      "median_bits": 14.2,
+      "plain_bits": 8.0
+    }
+  ],
+  "order": {
+    "animals": [
+      {
+        "rank": 2,
+        "bytes": 266,
+        "map": 0.055309,
+        "shuffled": 0.041355
+      },
+      {
+        "rank": 4,
+        "bytes": 644,
+        "map": 0.79429,
+        "shuffled": 0.638558
+      },
+      {
+        "rank": 8,
+        "bytes": 2072,
+        "map": 0.919933,
+        "shuffled": 0.714215
+      },
+      {
+        "rank": 16,
+        "bytes": 5005,
+        "map": 0.953996,
+        "shuffled": 0.800973
+      }
+    ],
+    "catalogue": [
+      {
+        "rank": 2,
+        "bytes": 264,
+        "map": 0.091908,
+        "shuffled": 0.011195
+      },
+      {
+        "rank": 4,
+        "bytes": 630,
+        "map": 0.768832,
+        "shuffled": 0.61379
+      },
+      {
+        "rank": 8,
+        "bytes": 2010,
+        "map": 0.895232,
+        "shuffled": 0.65385
+      },
+      {
+        "rank": 16,
+        "bytes": 4863,
+        "map": 0.950773,
+        "shuffled": 0.717713
+      }
+    ],
+    "modules": [
+      {
+        "rank": 2,
+        "bytes": 220,
+        "map": 0.200465,
+        "shuffled": 0.228019
+      },
+      {
+        "rank": 4,
+        "bytes": 472,
+        "map": 0.953065,
+        "shuffled": 0.873682
+      },
+      {
+        "rank": 8,
+        "bytes": 1408,
+        "map": 0.993918,
+        "shuffled": 0.929406
+      },
+      {
+        "rank": 16,
+        "bytes": 2900,
+        "map": 0.997562,
+        "shuffled": 0.971135
+      }
+    ],
+    "balanced": [
+      {
+        "rank": 2,
+        "bytes": 313,
+        "map": 0.052155,
+        "shuffled": 0.003921
+      },
+      {
+        "rank": 4,
+        "bytes": 809,
+        "map": 0.501328,
+        "shuffled": 0.3406
+      },
+      {
+        "rank": 8,
+        "bytes": 2689,
+        "map": 0.723163,
+        "shuffled": 0.380561
+      },
+      {
+        "rank": 16,
+        "bytes": 8117,
+        "map": 0.837481,
+        "shuffled": 0.434315
+      }
+    ]
+  }
+}

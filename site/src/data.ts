@@ -36,6 +36,18 @@ export interface Frontier {
   rows: Row[];
 }
 
+/** Conclusions drawn by `ptf report`. */
+export interface Report {
+  fractions: {
+    format: string;
+    cases: number;
+    matched: number;
+    wins: number;
+    median_bits: number | null;
+    plain_bits: number;
+  }[];
+}
+
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);

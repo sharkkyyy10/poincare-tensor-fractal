@@ -3,11 +3,11 @@ import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
-import { type Frontier, getJson, type Mbb } from "./data";
+import { type Frontier, getJson, type Mbb, type Report } from "./data";
 import { Browser } from "./disk/browser";
 import type { DiskData } from "./disk/tree";
 import { watchMotion } from "./motion";
-import { fractionChart, select, sizeChart, summary } from "./results";
+import { fractionChart, select, sizeChart, summary, verdict } from "./results";
 
 function need<T extends Element>(selector: string): T {
   const node = document.querySelector<T>(selector);
@@ -25,11 +25,13 @@ async function figure(): Promise<void> {
 }
 
 async function results(): Promise<void> {
-  const [mbb, frontier] = await Promise.all([
+  const [mbb, frontier, report] = await Promise.all([
     getJson<Mbb>("/data/mbb.json"),
     getJson<Frontier>("/data/frontier.json"),
+    getJson<Report>("/data/report.json"),
   ]);
   summary(need("#summary"), mbb, frontier);
+  need("#fraction-verdict").textContent = verdict(report);
   const picker = need<HTMLSelectElement>("#dataset");
   for (const [name, d] of Object.entries(frontier.datasets)) {
     picker.add(new Option(`${name} (${d.nodes.toLocaleString("en")} nodes)`, name));
