@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+    />
+    <title>Poincaré Tensor Fractal: trees that fit in a few kilobytes</title>
+    <meta name="description" content="Hierarchies embedded in hyperbolic space, factored with tensor trains, explored in an endless Poincaré-disk browser." />
+    <meta name="theme-color" content="#0E7490" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Meaning Budget Lab · Poincaré Tensor Fractal</p>
+        <h1>Trees fit in hyperbolic space.</h1>
+        <p class="claim">Then they fit in a few kilobytes.</p>
+      </header>
+      <section aria-labelledby="results">
+        <h2 id="results">Scaffold results</h2>
+        <label for="method">Storage format</label>
+        <select id="method" data-testid="method"></select>
+        <p data-testid="reading" id="reading" aria-live="polite"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "mbb_version": 1,
+  "protocol": "poincare-tensor-fractal",
+  "protocol_version": "0.1.0",
+  "task": "scaffold_scalar_storage",
+  "quality_metric": "relative_fidelity",
+  "budget_unit": "bytes",
+  "runs": [
+    {
+      "method": "baseline:fp16",
+      "points": [
+        {
+          "budget": 10000,
+          "quality": 0.999836,
+          "ci_low": 0.999833,
+          "ci_high": 0.999839,
+          "n": 500
+        }
+      ]
+    },
+    {
+      "method": "baseline:fp32",
+      "points": [
+        {
+          "budget": 20000,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 500
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "python": "3.14.8",
+    "platform": "linux-x86_64",
+    "seed": 1234
+  },
+  "generated_by": "ptf bench --full --out results/mbb.json"
+}

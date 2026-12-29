@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Poincaré Tensor Fractal: hyperbolic hierarchy embeddings, tensor trains and an endless disk browser"
+type: software
+authors:
+  - alias: sharkkyyy10
+repository-code: "https://github.com/sharkkyyy10/poincare-tensor-fractal"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-29"
+keywords:
+  - hyperbolic geometry
+  - Poincaré embeddings
+  - tensor-train decomposition
+  - continued fractions
+  - compression
