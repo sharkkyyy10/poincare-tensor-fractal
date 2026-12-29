@@ -24,7 +24,7 @@ classifiers = [
 dependencies = ["torch>=2.2", "numpy>=1.26", "typer>=0.12", "pyyaml>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6", "mypy>=1.11", "types-PyYAML>=6"]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "hypothesis>=6.100", "ruff>=0.6", "mypy>=1.11", "types-PyYAML>=6"]
 
 [project.urls]
 Homepage = "https://poincare-tensor-fractal.shantpaulchanditala.workers.dev"
@@ -55,4 +55,4 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -n 4"

@@ -14,6 +14,14 @@ class Euclidean:
     name = "euclidean"
 
     @staticmethod
+    def chart(x: Tensor) -> Tensor:
+        return x
+
+    @staticmethod
+    def unchart(v: Tensor) -> Tensor:
+        return v
+
+    @staticmethod
     def distance(u: Tensor, v: Tensor) -> Tensor:
         return cast(Tensor, torch.linalg.vector_norm(u - v, dim=-1))
 

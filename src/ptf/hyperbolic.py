@@ -84,10 +84,30 @@ def distance_and_gradients(u: Tensor, v: Tensor) -> tuple[Tensor, Tensor, Tensor
     return torch.log1p(x + root).squeeze(-1), pull + twist / a * u, twist / b * v - pull
 
 
+def to_tangent(x: Tensor) -> Tensor:
+    """Log map at the origin: ball points become vectors whose length is half their distance from it."""
+    norm = (x * x).sum(-1, keepdim=True).sqrt().clamp_min(_TINY)
+    return torch.atanh(norm.clamp_max(MAX_NORM)) * x / norm
+
+
+def from_tangent(v: Tensor) -> Tensor:
+    """Exponential map at the origin, stopped at the projection radius: always strictly inside the ball."""
+    norm = ((v * v).sum(-1, keepdim=True) + _TINY**2).sqrt()
+    return torch.tanh(norm).clamp_max(MAX_NORM) * v / norm
+
+
 class Poincare:
     """The Poincaré ball as a training geometry."""
 
     name = "poincare"
+
+    @staticmethod
+    def chart(x: Tensor) -> Tensor:
+        return to_tangent(x)
+
+    @staticmethod
+    def unchart(v: Tensor) -> Tensor:
+        return from_tangent(v)
 
     @staticmethod
     def distance(u: Tensor, v: Tensor) -> Tensor:

@@ -32,6 +32,16 @@ class Geometry(Protocol):
     name: str
 
     @staticmethod
+    def chart(x: Tensor) -> Tensor:
+        """Coordinates in which tables are stored and factored."""
+        ...
+
+    @staticmethod
+    def unchart(v: Tensor) -> Tensor:
+        """Inverse of :meth:`chart`; any input is a valid point."""
+        ...
+
+    @staticmethod
     def distance(u: Tensor, v: Tensor) -> Tensor: ...
 
     @staticmethod
@@ -45,22 +55,31 @@ class Geometry(Protocol):
 
 
 GEOMETRIES: dict[str, Geometry] = {"poincare": Poincare(), "euclidean": Euclidean()}
-# Chosen by a sweep over {0.03, 0.1, 0.3, 1, 3} on a balanced tree; both geometries peak at the same rate.
-LEARNING_RATE = {"poincare": 0.3, "euclidean": 0.3}
+
+
+def default_rate(geometry: str, dim: int, mean_depth: float) -> float:
+    """Learning rate from sweeps on four hierarchies.
+
+    A node is updated once per ancestor and epoch, so the best rate is inversely proportional to the mean
+    depth. In the ball the factor is 1 everywhere; flat space needs 3, and 20 from dimension 20 on.
+    """
+    factor = 1.0 if geometry == "poincare" else 20.0 if dim >= 20 else 3.0
+    return factor / max(mean_depth, 1.0)
 
 
 @dataclass(frozen=True)
 class TrainConfig:
-    """Training settings. ``lr=None`` picks the tuned rate of the geometry."""
+    """Training settings. ``lr=None`` picks :func:`default_rate`."""
 
     geometry: str = "poincare"
     dim: int = 10
-    epochs: int = 300
+    epochs: int = 100
     lr: float | None = None
     batch: int = 64
     negatives: int = 10
     burn_in: int = 20
     burn_in_factor: float = 0.1
+    final_factor: float = 0.1
     seed: int = 1234
 
 
@@ -83,6 +102,14 @@ def ranking_gradient(geometry: Geometry, u: Tensor, others: Tensor, invalid: Ten
     return torch.cat([(weight * in_u).sum(1, keepdim=True), weight * in_others], dim=1)
 
 
+def learning_rate(config: TrainConfig, full: float, epoch: int) -> float:
+    """Low during burn-in, then falling linearly from the full rate to ``final_factor`` of it."""
+    if epoch < config.burn_in:
+        return full * config.burn_in_factor
+    progress = (epoch - config.burn_in) / max(1, config.epochs - config.burn_in)
+    return full * (1.0 - (1.0 - config.final_factor) * progress)
+
+
 @contextmanager
 def single_thread() -> Iterator[None]:
     """Run small-tensor code on one thread: faster here, and free of thread-count effects on rounding."""
@@ -98,13 +125,14 @@ def single_thread() -> Iterator[None]:
 def train(h: Hierarchy, config: TrainConfig) -> FloatArray:
     """Embed ``h``; returns an ``(n, dim)`` table. The same config always gives the same table."""
     geometry = GEOMETRIES[config.geometry]
-    lr_full = LEARNING_RATE[config.geometry] if config.lr is None else config.lr
+    rate = default_rate(config.geometry, config.dim, float(np.mean(h.depth)))
+    full = rate if config.lr is None else config.lr
     gen = rng(config.seed)
     table = torch.from_numpy(gen.uniform(-1e-3, 1e-3, size=(len(h), config.dim)))
     pairs = torch.from_numpy(h.closure)
     excluded = torch.from_numpy(h.ancestor_mask | np.eye(len(h), dtype=np.bool_))
     for epoch in range(config.epochs):
-        lr = lr_full * (config.burn_in_factor if epoch < config.burn_in else 1.0)
+        lr = learning_rate(config, full, epoch)
         order = torch.from_numpy(gen.permutation(len(pairs)))
         negatives = torch.from_numpy(gen.integers(0, len(h), size=(len(pairs), config.negatives)))
         for start in range(0, len(pairs), config.batch):
@@ -122,6 +150,16 @@ def train(h: Hierarchy, config: TrainConfig) -> FloatArray:
             table.index_add_(0, flat, step, alpha=-lr)
             table[flat] = geometry.project(table[flat])
     return np.asarray(table.numpy(), dtype=np.float64)
+
+
+def to_chart(geometry: str, table: FloatArray) -> FloatArray:
+    """Storage coordinates of a table: tangent vectors at the origin for the ball, unchanged when flat."""
+    return np.asarray(GEOMETRIES[geometry].chart(torch.from_numpy(table)).numpy(), dtype=np.float64)
+
+
+def from_chart(geometry: str, coordinates: FloatArray) -> FloatArray:
+    """Points described by storage coordinates."""
+    return np.asarray(GEOMETRIES[geometry].unchart(torch.from_numpy(coordinates)).numpy(), dtype=np.float64)
 
 
 def save_run(path: Path, dataset: str, config: TrainConfig, table: FloatArray) -> None:

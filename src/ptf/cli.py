@@ -7,8 +7,9 @@ from pathlib import Path
 import numpy as np
 import typer
 
-from ptf import __version__, bench, datasets
+from ptf import __version__, bench, container, datasets, tt
 from ptf import train as training
+from ptf import tune as tuning
 from ptf.eval import average_precision
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
@@ -44,7 +45,7 @@ def train_command(
     dataset: str = typer.Option(..., help="Dataset name."),
     dim: int = typer.Option(10, min=1, help="Embedding dimension."),
     geometry: str = typer.Option("poincare", help="poincare or euclidean."),
-    epochs: int = typer.Option(300, min=1),
+    epochs: int = typer.Option(100, min=1),
     seed: int = typer.Option(1234),
     out: Path = typer.Option(..., help="Where to write the run (.pt)."),
 ) -> None:
@@ -57,6 +58,37 @@ def train_command(
     training.save_run(out, dataset, config, table)
     quality = float(average_precision(h, table, geometry).mean())
     typer.echo(f"{h.name}: {len(h)} nodes, dim {dim}, {geometry}, MAP {quality:.4f}, wrote {out}")
+
+
+@app.command("compress")
+def compress_command(
+    run: Path = typer.Argument(..., exists=True, dir_okay=False, help="A run written by `ptf train`."),
+    tt_rank: int = typer.Option(8, min=0, help="Tensor-train rank cap; 0 stores the plain table."),
+    quant: str = typer.Option("int8", help="fp32, fp16, int2..int12, or cf4..cf64 (continued fractions)."),
+    tune: bool = typer.Option(True, help="Retrain the cores on the hierarchy loss after TT-SVD."),
+    als: int = typer.Option(0, min=0, help="Alternating least-squares sweeps after TT-SVD."),
+    out: Path = typer.Option(..., help="Where to write the .ptf file."),
+) -> None:
+    """Compress a trained table into a .ptf file."""
+    dataset, config, table = training.load_run(run)
+    h = _hierarchy(dataset)
+    if len(h) != len(table):
+        raise typer.BadParameter(f"'{dataset}' has {len(h)} nodes here, but the run has {len(table)}")
+    arrays = [training.to_chart(config.geometry, table)]
+    if tt_rank:
+        tensor = tt.tensorize(arrays[0])
+        cores = tt.tt_svd(tensor, tt_rank)
+        if als:
+            cores = tt.als(tensor, cores, len(h), als)
+        cores = tt.balance(cores)
+        arrays = tt.balance(tuning.tune(h, cores, config.geometry, tuning.TuneConfig())) if tune else cores
+    try:
+        data = container.pack(arrays, quant, config.geometry, len(h), dataset, h.fingerprint)
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(data)
+    typer.echo(f"wrote {out}: {len(data)} bytes (table as fp32: {table.size * 4} bytes)")
 
 
 @app.command("bench")
