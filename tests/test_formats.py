@@ -1,5 +1,6 @@
 import itertools
 import math
+import struct
 from pathlib import Path
 
 import numpy as np
@@ -106,3 +107,36 @@ def test_compress_command(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert container.unpack(out.read_bytes()).points().shape == (len(h), 3)
     assert f"{out.stat().st_size} bytes" in result.output
+
+
+def _damaged_files() -> list[bytes]:
+    h = balanced(3, 3)
+    table = rng(5).normal(size=(len(h), 4))
+    cores = tt.tt_svd(tt.tensorize(table), 3)
+    return [
+        container.pack(arrays, fmt, "poincare", len(h), "balanced", h.fingerprint)
+        for arrays in ([table], cores)
+        for fmt in ("int8", "fp16", "cf8")
+    ]
+
+
+def test_damaged_files_are_rejected_or_give_a_complete_table() -> None:
+    files, gen = _damaged_files(), rng(11)
+    for _ in range(4000):
+        data = bytearray(files[gen.integers(len(files))])
+        for _ in range(gen.integers(1, 4)):
+            data[gen.integers(min(len(data), 70))] = gen.integers(256)
+        try:
+            packed = container.unpack(bytes(data))
+        except ValueError:
+            continue
+        points = packed.points()
+        assert len(points) == packed.nodes
+        assert np.isfinite(points).all()
+
+
+def test_a_header_cannot_claim_more_than_the_file_holds() -> None:
+    head = container.MAGIC + struct.pack("<BBBBI", 0, 2, 8, 4, 4_000_000_000) + bytes(9)
+    shapes = b"".join(struct.pack("<BIHHI", 3, 1, 1600, 1, 1608) for _ in range(4))
+    with pytest.raises(ValueError, match="nodes"):
+        container.unpack(head + shapes + bytes(4 * 1608))

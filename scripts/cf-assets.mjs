@@ -11,7 +11,7 @@
 //   node scripts/cf-assets.mjs schema   <schema.sql> <workDir>   (prints statement count)
 //   node scripts/cf-assets.mjs repo-body <name> <description> <private> <out.json>
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 
 const MIME = {
@@ -133,6 +133,9 @@ switch (cmd) {
         config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application" },
       },
     };
+    // Response headers in Cloudflare's `_headers` syntax; they apply to every asset at the edge.
+    const headers = new URL("../site/_headers", import.meta.url);
+    if (existsSync(headers)) meta.assets.config._headers = readFileSync(headers, "utf8");
     writeFileSync(out, JSON.stringify(meta));
     break;
   }

@@ -28,14 +28,26 @@ def encode(parent: IntArray) -> bytes:
 
 
 def decode(data: bytes) -> IntArray:
-    """Recover the depth-first parent array."""
+    """Recover the depth-first parent array; rejects anything that is not one complete tree."""
+    if len(data) < 5:
+        raise ValueError("not a tree: too short")
     (n,) = struct.unpack_from("<I", data)
+    # Compare lengths first: the count is not trusted, so nothing is allocated from it.
+    if n < 1 or len(data) != 4 + (2 * n + 7) // 8:
+        raise ValueError("not a tree: wrong length")
+    bits = np.unpackbits(np.frombuffer(data, dtype=np.uint8, offset=4)).tolist()
     parent: list[int] = []
     stack: list[int] = []
-    for bit in np.unpackbits(np.frombuffer(data, dtype=np.uint8, offset=4), count=2 * n).tolist():
+    for bit in bits[: 2 * n]:
         if bit:
-            stack.append(len(parent))
-            parent.append(stack[-2] if len(stack) > 1 else -1)
-        else:
+            if parent and not stack:
+                raise ValueError("not a tree: more than one root")
+            parent.append(stack[-1] if stack else -1)
+            stack.append(len(parent) - 1)
+        elif stack:
             stack.pop()
+        else:
+            raise ValueError("not a tree: a branch closes before it opens")
+    if stack or len(parent) != n or any(bits[2 * n :]):
+        raise ValueError("not a tree: a branch never closes")
     return np.array(parent, dtype=np.int64)

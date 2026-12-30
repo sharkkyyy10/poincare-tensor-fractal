@@ -51,3 +51,10 @@ test("reduced motion switches animation off", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
 });
+
+test("the page is sent with its security headers", async ({ page }) => {
+  const headers = (await page.goto("/"))?.headers() ?? {};
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("no-referrer");
+});
