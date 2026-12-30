@@ -14,62 +14,62 @@
       },
       {
         "budget": 1024,
-        "winner": "ours",
-        "map": 0.79429,
-        "bytes": 644,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.069537,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "ours",
+        "runner_up_map": 0.79429,
         "clear": true,
         "best_flat_map": 0.069537
       },
       {
         "budget": 2048,
-        "winner": "ours",
-        "map": 0.79429,
-        "bytes": 644,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.069537,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "ours",
+        "runner_up_map": 0.79429,
         "clear": true,
         "best_flat_map": 0.069537
       },
       {
         "budget": 4096,
-        "winner": "ours",
-        "map": 0.919933,
-        "bytes": 2072,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.117935,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "ours",
+        "runner_up_map": 0.919933,
         "clear": true,
         "best_flat_map": 0.117935
       },
       {
         "budget": 8192,
-        "winner": "ours",
-        "map": 0.953996,
-        "bytes": 5005,
-        "runner_up": "baseline:poincare_table",
-        "runner_up_map": 0.29545,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "ours",
+        "runner_up_map": 0.953996,
         "clear": true,
         "best_flat_map": 0.277303
       },
       {
         "budget": 16384,
-        "winner": "baseline:poincare_table",
-        "map": 0.962598,
-        "bytes": 10567,
-        "runner_up": "ours",
-        "runner_up_map": 0.953996,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.962598,
         "clear": true,
         "best_flat_map": 0.277303
       },
       {
         "budget": 32768,
-        "winner": "baseline:poincare_table",
-        "map": 0.968884,
-        "bytes": 21087,
-        "runner_up": "ours",
-        "runner_up_map": 0.953996,
-        "clear": true,
+        "winner": "ours:grown",
+        "map": 0.972523,
+        "bytes": 566,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.968884,
+        "clear": false,
         "best_flat_map": 0.277303
       }
     ],
@@ -86,61 +86,61 @@
       },
       {
         "budget": 1024,
-        "winner": "ours",
-        "map": 0.768832,
-        "bytes": 630,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.118485,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.768832,
         "clear": true,
         "best_flat_map": 0.118485
       },
       {
         "budget": 2048,
-        "winner": "ours",
-        "map": 0.895232,
-        "bytes": 2010,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.118485,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.895232,
         "clear": true,
         "best_flat_map": 0.118485
       },
       {
         "budget": 4096,
-        "winner": "ours",
-        "map": 0.895232,
-        "bytes": 2010,
-        "runner_up": "baseline:poincare_table",
-        "runner_up_map": 0.183297,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.895232,
         "clear": true,
         "best_flat_map": 0.160179
       },
       {
         "budget": 8192,
-        "winner": "ours",
-        "map": 0.950773,
-        "bytes": 4863,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.286498,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.950773,
         "clear": true,
         "best_flat_map": 0.286498
       },
       {
         "budget": 16384,
-        "winner": "ours",
-        "map": 0.950773,
-        "bytes": 4863,
-        "runner_up": "baseline:poincare_table",
-        "runner_up_map": 0.932658,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.950773,
         "clear": true,
         "best_flat_map": 0.286498
       },
       {
         "budget": 32768,
-        "winner": "ours",
-        "map": 0.950773,
-        "bytes": 4863,
-        "runner_up": "baseline:poincare_table",
-        "runner_up_map": 0.934408,
+        "winner": "ours:grown",
+        "map": 0.964584,
+        "bytes": 542,
+        "runner_up": "ours",
+        "runner_up_map": 0.950773,
         "clear": true,
         "best_flat_map": 0.286498
       }
@@ -148,73 +148,73 @@
     "modules": [
       {
         "budget": 512,
-        "winner": "ours",
-        "map": 0.953065,
-        "bytes": 472,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.099924,
+        "winner": "ours:grown",
+        "map": 0.990339,
+        "bytes": 200,
+        "runner_up": "ours",
+        "runner_up_map": 0.954134,
         "clear": true,
-        "best_flat_map": 0.099924
+        "best_flat_map": 0.100973
       },
       {
         "budget": 1024,
-        "winner": "ours",
-        "map": 0.953065,
-        "bytes": 472,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.099924,
+        "winner": "ours:grown",
+        "map": 0.990339,
+        "bytes": 200,
+        "runner_up": "ours",
+        "runner_up_map": 0.954134,
         "clear": true,
-        "best_flat_map": 0.099924
+        "best_flat_map": 0.100973
       },
       {
         "budget": 2048,
         "winner": "ours",
-        "map": 0.993918,
+        "map": 0.993966,
         "bytes": 1408,
-        "runner_up": "baseline:poincare_table",
-        "runner_up_map": 0.531694,
-        "clear": true,
-        "best_flat_map": 0.160021
+        "runner_up": "ours:grown",
+        "runner_up_map": 0.990339,
+        "clear": false,
+        "best_flat_map": 0.162189
       },
       {
         "budget": 4096,
         "winner": "baseline:poincare_table",
-        "map": 0.999434,
-        "bytes": 3242,
+        "map": 0.998783,
+        "bytes": 3247,
         "runner_up": "ours",
-        "runner_up_map": 0.997562,
-        "clear": true,
-        "best_flat_map": 0.50879
+        "runner_up_map": 0.996522,
+        "clear": false,
+        "best_flat_map": 0.504124
       },
       {
         "budget": 8192,
         "winner": "baseline:poincare_table",
-        "map": 0.999521,
-        "bytes": 6437,
+        "map": 0.999548,
+        "bytes": 6447,
         "runner_up": "ours",
-        "runner_up_map": 0.997562,
+        "runner_up_map": 0.996522,
         "clear": true,
-        "best_flat_map": 0.50879
+        "best_flat_map": 0.504124
       },
       {
         "budget": 16384,
-        "winner": "baseline:poincare_table",
-        "map": 0.999826,
-        "bytes": 12827,
-        "runner_up": "baseline:euclid_table",
-        "runner_up_map": 0.999782,
+        "winner": "baseline:euclid_table",
+        "map": 0.999913,
+        "bytes": 12847,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.999913,
         "clear": false,
-        "best_flat_map": 0.999782
+        "best_flat_map": 0.999913
       },
       {
         "budget": 32768,
-        "winner": "baseline:poincare_table",
-        "map": 0.999826,
-        "bytes": 12827,
-        "runner_up": "baseline:euclid_table",
-        "runner_up_map": 0.999782,
+        "winner": "baseline:euclid_table",
+        "map": 0.999913,
+        "bytes": 12847,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.999913,
         "clear": false,
-        "best_flat_map": 0.999782
+        "best_flat_map": 0.999913
       }
     ],
     "balanced": [
@@ -240,51 +240,51 @@
       },
       {
         "budget": 2048,
-        "winner": "ours",
-        "map": 0.501328,
-        "bytes": 809,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.091163,
+        "winner": "ours:grown",
+        "map": 0.986311,
+        "bytes": 1407,
+        "runner_up": "ours",
+        "runner_up_map": 0.501328,
         "clear": true,
         "best_flat_map": 0.091163
       },
       {
         "budget": 4096,
-        "winner": "ours",
-        "map": 0.723163,
-        "bytes": 2689,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.115991,
+        "winner": "ours:grown",
+        "map": 0.986311,
+        "bytes": 1407,
+        "runner_up": "ours",
+        "runner_up_map": 0.723163,
         "clear": true,
         "best_flat_map": 0.115991
       },
       {
         "budget": 8192,
-        "winner": "ours",
-        "map": 0.837481,
-        "bytes": 8117,
-        "runner_up": "baseline:tt_svd",
-        "runner_up_map": 0.121876,
+        "winner": "ours:grown",
+        "map": 0.986311,
+        "bytes": 1407,
+        "runner_up": "ours",
+        "runner_up_map": 0.837481,
         "clear": true,
         "best_flat_map": 0.115991
       },
       {
         "budget": 16384,
-        "winner": "ours",
-        "map": 0.837481,
-        "bytes": 8117,
-        "runner_up": "baseline:euclid_tt",
-        "runner_up_map": 0.215314,
+        "winner": "ours:grown",
+        "map": 0.986311,
+        "bytes": 1407,
+        "runner_up": "ours",
+        "runner_up_map": 0.837481,
         "clear": true,
         "best_flat_map": 0.215314
       },
       {
         "budget": 32768,
-        "winner": "baseline:poincare_table",
-        "map": 0.941433,
-        "bytes": 27353,
-        "runner_up": "ours",
-        "runner_up_map": 0.837481,
+        "winner": "ours:grown",
+        "map": 0.986311,
+        "bytes": 1407,
+        "runner_up": "baseline:poincare_table",
+        "runner_up_map": 0.941433,
         "clear": true,
         "best_flat_map": 0.215314
       }
@@ -332,6 +332,116 @@
       "plain_bits": 8.0
     }
   ],
+  "controls": {
+    "animals": [
+      {
+        "name": "grown",
+        "bytes": 566,
+        "map": 0.972523
+      },
+      {
+        "name": "stored",
+        "bytes": 21087,
+        "map": 0.592309
+      },
+      {
+        "name": "train",
+        "bytes": 5005,
+        "map": 0.920881
+      },
+      {
+        "name": "best_table",
+        "bytes": 21087,
+        "map": 0.968884
+      },
+      {
+        "name": "own_train",
+        "bytes": 5005,
+        "map": 0.953996
+      }
+    ],
+    "catalogue": [
+      {
+        "name": "grown",
+        "bytes": 542,
+        "map": 0.964584
+      },
+      {
+        "name": "stored",
+        "bytes": 20049,
+        "map": 0.964624
+      },
+      {
+        "name": "train",
+        "bytes": 4863,
+        "map": 0.946677
+      },
+      {
+        "name": "best_table",
+        "bytes": 20049,
+        "map": 0.934408
+      },
+      {
+        "name": "own_train",
+        "bytes": 4863,
+        "map": 0.950773
+      }
+    ],
+    "modules": [
+      {
+        "name": "grown",
+        "bytes": 200,
+        "map": 0.990339
+      },
+      {
+        "name": "stored",
+        "bytes": 6447,
+        "map": 0.990538
+      },
+      {
+        "name": "train",
+        "bytes": 2900,
+        "map": 0.999304
+      },
+      {
+        "name": "best_table",
+        "bytes": 12847,
+        "map": 0.999913
+      },
+      {
+        "name": "own_train",
+        "bytes": 2900,
+        "map": 0.996522
+      }
+    ],
+    "balanced": [
+      {
+        "name": "grown",
+        "bytes": 1407,
+        "map": 0.986311
+      },
+      {
+        "name": "stored",
+        "bytes": 54658,
+        "map": 0.986091
+      },
+      {
+        "name": "train",
+        "bytes": 8117,
+        "map": 0.828768
+      },
+      {
+        "name": "best_table",
+        "bytes": 54658,
+        "map": 0.970229
+      },
+      {
+        "name": "own_train",
+        "bytes": 8117,
+        "map": 0.837481
+      }
+    ]
+  },
   "order": {
     "animals": [
       {
@@ -389,26 +499,26 @@
       {
         "rank": 2,
         "bytes": 220,
-        "map": 0.200465,
-        "shuffled": 0.228019
+        "map": 0.210244,
+        "shuffled": 0.211558
       },
       {
         "rank": 4,
         "bytes": 472,
-        "map": 0.953065,
-        "shuffled": 0.873682
+        "map": 0.954134,
+        "shuffled": 0.879615
       },
       {
         "rank": 8,
         "bytes": 1408,
-        "map": 0.993918,
-        "shuffled": 0.929406
+        "map": 0.993966,
+        "shuffled": 0.928882
       },
       {
         "rank": 16,
         "bytes": 2900,
-        "map": 0.997562,
-        "shuffled": 0.971135
+        "map": 0.996522,
+        "shuffled": 0.973063
       }
     ],
     "balanced": [

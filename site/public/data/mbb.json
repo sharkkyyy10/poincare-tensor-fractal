@@ -1,7 +1,7 @@
 {
   "mbb_version": 1,
   "protocol": "poincare-tensor-fractal",
-  "protocol_version": "0.1.0",
+  "protocol_version": "0.2.0",
   "task": "hierarchy_reconstruction",
   "quality_metric": "map",
   "budget_unit": "bytes",
@@ -35,6 +35,18 @@
           "quality": 0.953996,
           "ci_low": 0.950492,
           "ci_high": 0.957148,
+          "n": 2103
+        }
+      ]
+    },
+    {
+      "method": "ours:grown",
+      "points": [
+        {
+          "budget": 566,
+          "quality": 0.972523,
+          "ci_low": 0.970083,
+          "ci_high": 0.974858,
           "n": 2103
         }
       ]

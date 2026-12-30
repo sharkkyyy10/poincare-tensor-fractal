@@ -6,8 +6,8 @@ authors:
   - alias: sharkkyyy10
 repository-code: "https://github.com/sharkkyyy10/poincare-tensor-fractal"
 license: MIT
-version: 0.1.0
-date-released: "2026-12-29"
+version: 0.2.0
+date-released: "2026-12-30"
 keywords:
   - hyperbolic geometry
   - Poincaré embeddings

@@ -6,6 +6,8 @@ import "./style.css";
 import { type Frontier, getJson, type Mbb, type Report } from "./data";
 import { Browser } from "./disk/browser";
 import type { DiskData } from "./disk/tree";
+import { parse } from "./grow/outline";
+import { GrowPanel } from "./grow/panel";
 import { watchMotion } from "./motion";
 import { fractionChart, select, sizeChart, summary, verdict } from "./results";
 
@@ -17,11 +19,65 @@ function need<T extends Element>(selector: string): T {
 
 const mayAnimate = watchMotion();
 
+const EXAMPLE = `Solar system
+  Inner planets
+    Mercury
+    Venus
+    Earth
+      Moon
+    Mars
+      Phobos
+      Deimos
+  Outer planets
+    Jupiter
+      Io
+      Europa
+      Ganymede
+      Callisto
+    Saturn
+      Titan
+      Enceladus
+      Mimas
+      Iapetus
+    Uranus
+      Titania
+      Miranda
+    Neptune
+      Triton
+  Dwarf planets
+    Pluto
+      Charon
+    Ceres
+    Eris`;
+
+function ownTree(browser: Browser): void {
+  const text = need<HTMLTextAreaElement>("#own-text");
+  const fault = need<HTMLElement>("#own-fault");
+  need("#own-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    fault.textContent = "";
+    try {
+      await browser.open(parse(text.value));
+      need("#figure").scrollIntoView();
+    } catch (error) {
+      fault.textContent = error instanceof Error ? error.message : "This tree could not be read.";
+    }
+  });
+  need("#own-example").addEventListener("click", () => {
+    text.value = EXAMPLE;
+    fault.textContent = "";
+  });
+  need("#own-close").addEventListener("click", () => browser.close());
+}
+
 async function figure(): Promise<void> {
   const data = await getJson<DiskData>("/data/disk.json");
   await document.fonts.load('16px "Newsreader"');
   const browser = new Browser(data, need, mayAnimate, __MOONSHOT__);
-  browser.start();
+  const panel = new GrowPanel(need);
+  browser.onTree = (parent, own) => panel.setTree(parent, own);
+  ownTree(browser);
+  await browser.start();
 }
 
 async function results(): Promise<void> {

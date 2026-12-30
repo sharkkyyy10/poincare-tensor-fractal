@@ -15,7 +15,17 @@ export interface Mbb {
 /** One measured configuration of `frontier.json`. */
 export interface Row {
   dataset: string;
-  kind: "table" | "table_tuned" | "tt" | "tt_svd" | "tt_shuffled" | "parentheses" | "id_order";
+  kind:
+    | "grown"
+    | "table"
+    | "table_tuned"
+    | "table_grown"
+    | "tt"
+    | "tt_svd"
+    | "tt_shuffled"
+    | "tt_grown"
+    | "parentheses"
+    | "id_order";
   geometry: "poincare" | "euclidean" | "none";
   dim: number;
   rank: number;

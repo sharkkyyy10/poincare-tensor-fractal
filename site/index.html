@@ -33,12 +33,14 @@
         <h2 id="figure-title" class="visually-hidden">The animal kingdom in the Poincaré disk</h2>
         <search>
         <form class="controls" id="search-form">
-          <label for="search">Find an animal or a group</label>
+          <label for="search">Find a name</label>
           <input id="search" data-testid="search" type="search" list="names" placeholder="Snow leopard, Cetacea, octopus…" autocomplete="off" />
           <datalist id="names"></datalist>
           <button type="submit">Go</button>
           <button type="button" id="tour" data-testid="tour">Take the tour</button>
           <button type="button" id="home" data-testid="home">Back to the root</button>
+          <button type="button" id="own-close" data-testid="own-close" hidden>Back to the animals</button>
+          <button type="button" id="share" data-testid="share" hidden>Copy link to this view</button>
         </form>
         </search>
         <div id="versions" hidden>
@@ -51,7 +53,6 @@
               <option value="">What moved since 1990?</option>
             </select>
             <button type="button" id="replay" data-testid="replay">Replay the move</button>
-            <button type="button" id="share" data-testid="share">Copy link to this view</button>
           </div>
         </div>
         <div class="stage">
@@ -66,16 +67,42 @@
         <ul class="legend" id="families" aria-label="Colour families"></ul>
         <p class="note" id="versions-note"></p>
         <p class="note" id="layout-note"></p>
+        <details class="own" id="own">
+          <summary>Explore a tree of your own</summary>
+          <form id="own-form">
+            <label for="own-text">One name per line, members indented. Lists of file paths and the output of <code>tree</code> work too. Your text stays in this browser unless you share the link.</label>
+            <textarea id="own-text" data-testid="own-text" rows="9" spellcheck="false" aria-describedby="own-fault"></textarea>
+            <p class="fault" id="own-fault" data-testid="own-fault" role="alert"></p>
+            <div class="controls">
+              <button type="submit" data-testid="own-open">Open this tree</button>
+              <button type="button" id="own-example" data-testid="own-example">Fill in an example</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <section id="grow" aria-labelledby="grow-title" data-testid="grow" data-state="idle">
+        <h2 id="grow-title">Grown, not stored</h2>
+        <p>
+          The vectors of a tree hold nothing that the tree does not already say. So this file format stores only the
+          tree, two bits per node, and your browser trains the vectors again. The training uses only addition,
+          subtraction, multiplication, division and square roots. Computers must round those identically, so the result matches Python's
+          to the last bit. The price is time: seconds of computing instead of kilobytes of storage.
+        </p>
+        <div class="controls"><button type="button" id="grow-start" data-testid="grow-start">Grow the vectors</button><a id="grow-file" data-testid="grow-file" href="/data/animals.ptf" download hidden>Download animals.ptf</a></div>
+        <p id="grow-status" data-testid="grow-status" class="note"></p>
+        <div id="grow-chart"></div>
       </section>
 
       <section aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
         <p>
-          Distances in hyperbolic space grow the way trees do, so a hierarchy embeds there in a handful of dimensions. We
-          train Poincaré embeddings of four hierarchies, factor the tables with tensor trains, and measure how well
-          each file still ranks every node's ancestors. Factoring alone destroys the hierarchy. Retraining the small
-          factors on the hierarchy loss brings it back. We compare against the same pipeline in flat space,
-          against plain tables that get the same retraining, and against the tree itself written in two bits per node. A side experiment asks whether continued fractions can beat ordinary number formats.
+          Distances in hyperbolic space grow the way trees do, so a hierarchy embeds there in a handful of
+          dimensions. We factor Poincaré embeddings of four hierarchies with tensor trains and measure how well each
+          file still ranks every node's ancestors. Factoring alone destroys the hierarchy; retraining the small
+          factors brings it back. Then we stop storing numbers: a file with only the tree lets any reader grow the
+          same vectors, bit for bit. We compare with flat space, with plain tables that get the same retraining, and
+          with the bare tree. A side experiment asks whether continued fractions beat ordinary number formats.
         </p>
       </section>
 
@@ -115,11 +142,12 @@
 
       <section aria-labelledby="prior">
         <h2 id="prior">Prior art and what is different</h2>
-        <p>Novelty status: we found no defensible new technique here; this is a reproduction and benchmark study.</p>
+        <p>Novelty status: for the trains and tables we found no defensible new technique; that part is a reproduction and benchmark study. For the grown file, a search in December 2026 found its ingredients but not the combination. A search can miss things, so treat it as unclaimed rather than proven new.</p>
         <ul>
           <li><a href="https://arxiv.org/abs/1705.08039">Poincaré embeddings</a> (Nickel and Kiela, 2017) and <a href="https://arxiv.org/abs/1804.01882">hyperbolic entailment cones</a> (Ganea et al., 2018).</li>
           <li><a href="https://doi.org/10.1137/090752286">Tensor-train decomposition</a> (Oseledets, 2011) and TT-compressed embedding tables (<a href="https://arxiv.org/abs/1901.10787">Hrinchuk et al., 2019</a>; <a href="https://arxiv.org/abs/2101.11714">TT-Rec</a>, 2021).</li>
           <li>Low-bit quantisation of embeddings.</li>
+          <li>For the grown file: tree embeddings built without training (<a href="https://arxiv.org/abs/1804.03329">Sala et al., 2018</a>), and training that repeats bit for bit on processors and graphics cards (<a href="https://arxiv.org/abs/2510.09180">RepDL</a>, 2025).</li>
           <li>The comparison of two classifications stands on tree-diff algorithms and hyperbolic visualisation. Its value is execution, not novelty.</li>
           <li>The disk browser follows the <a href="https://doi.org/10.1145/223904.223956">hyperbolic browser</a> (Lamping, Rao and Pirolli, 1995); its layout follows <a href="https://doi.org/10.1007/978-3-642-25878-7_34">Sarkar's construction</a> (2011).</li>
         </ul>
@@ -130,6 +158,7 @@
         <h2 id="limits">Honest limits</h2>
         <ul>
           <li>If you only need to know who descends from whom, store the tree: two bits per node, no loss. Embeddings earn their bytes when you need distances or a differentiable table.</li>
+          <li>A grown file trades storage for time, and needs the growing program. It works because the vectors describe a tree we can store; vectors learned from other data cannot be regrown this way.</li>
           <li id="order-limit">Node ids are depth-first, and that order carries information the file size does not show.</li>
           <li>Low rank is tested on hierarchies of 639 to 5,461 nodes. We make no claim about millions of rows.</li>
           <li>MAP is measured on the hierarchy the cores were tuned on. This is reconstruction, not prediction of unseen links.</li>
@@ -139,7 +168,7 @@
 
       <section aria-labelledby="privacy">
         <h2 id="privacy">Privacy</h2>
-        <p>The page is static. Searches and clicks stay in your browser; there are no cookies, analytics or third-party requests.</p>
+        <p>The page is static. Searches, clicks and trees you paste stay in your browser; there are no cookies, analytics or third-party requests.</p>
       </section>
 
       <section aria-labelledby="reproduce">
@@ -151,6 +180,8 @@ bash scripts/setup.sh
 .venv/bin/ptf compress runs/animals.pt --tt-rank 8 \
     --quant int8 --out runs/animals.ptf
 .venv/bin/ptf eval runs/animals.ptf
+.venv/bin/ptf grow --dataset animals --out runs/grown.ptf
+.venv/bin/ptf eval runs/grown.ptf
 .venv/bin/ptf bench --full --out results/mbb.json
 bash scripts/check.sh</code></pre>
       </section>

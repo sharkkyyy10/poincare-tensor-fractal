@@ -19,7 +19,8 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from ptf.datasets import Hierarchy, balanced
+from ptf import grow
+from ptf.datasets import Hierarchy, balanced, catalogue
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
 from ptf.rng import rng
 
@@ -125,7 +126,8 @@ def vectors(count: int = 40) -> dict[str, Any]:
     a, b = (radius * np.exp(1j * angle)).tolist()
     pairs = np.arange(2 * count).reshape(2, count).T
     points = np.array([[z.real, z.imag] for z in [*a, *b]])
-    tree = balanced(3, 3)
+    tree, irregular = balanced(3, 3), catalogue(120)
+    short = grow.grow(irregular.parent, steps=60)
     frame = frames(tree)
     placed = place(tree.parent, frame)
     return {
@@ -139,5 +141,18 @@ def vectors(count: int = 40) -> dict[str, Any]:
             "theta": frame[:, 1].tolist(),
             "x": placed.real.tolist(),
             "y": placed.imag.tolist(),
+        },
+        "irregular": {
+            "parent": irregular.parent.tolist(),
+            "r": frames(irregular)[:, 0].tolist(),
+            "theta": frames(irregular)[:, 1].tolist(),
+        },
+        "grown": {
+            "parent": irregular.parent.tolist(),
+            "steps": 60,
+            "sprout": grow.digest(grow.sprout(irregular.parent, grow.DIM, grow.SEED).T),
+            "digest": grow.digest(short),
+            "map": float(average_precision(irregular, short, "poincare").mean()),
+            "file": grow.pack(irregular.parent, "own", "0" * 16, steps=60)[0].hex(),
         },
     }

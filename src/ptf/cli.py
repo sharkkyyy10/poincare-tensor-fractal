@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import typer
 
-from ptf import __version__, align, bench, container, datasets, disk, mbb, report, tt
+from ptf import __version__, align, bench, container, datasets, disk, grow, mbb, report, tt
 from ptf import train as training
 from ptf import tune as tuning
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
@@ -92,25 +92,54 @@ def compress_command(
     typer.echo(f"wrote {out}: {len(data)} bytes (table as fp32: {table.size * 4} bytes)")
 
 
+@app.command("grow")
+def grow_command(
+    dataset: str = typer.Option(..., help="Dataset name."),
+    dim: int = typer.Option(grow.DIM, min=1, max=grow.MAX_DIM),
+    steps: int = typer.Option(grow.STEPS, min=0, max=grow.MAX_STEPS),
+    seed: int = typer.Option(grow.SEED, min=0, max=2**32 - 1),
+    out: Path = typer.Option(..., help="Where to write the .ptf file."),
+) -> None:
+    """Write a file that holds only the tree; readers grow the vectors from it, bit for bit."""
+    h = _hierarchy(dataset)
+    try:
+        data, table = grow.pack(h.parent, dataset, h.fingerprint, dim, steps, seed)
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(data)
+    typer.echo(f"wrote {out}: {len(data)} bytes for {table.size:,} numbers, table {grow.digest(table)[:16]}")
+
+
 @app.command("eval")
 def eval_command(
     file: Path = typer.Argument(..., exists=True, dir_okay=False, help="A .ptf file."),
 ) -> None:
     """Score a .ptf file against the hierarchy it was made from."""
+    data = file.read_bytes()
+    packed: container.Packed | grow.Seed
     try:
-        packed = container.unpack(file.read_bytes())
+        packed = grow.unpack(data) if data[:4] == grow.MAGIC else container.unpack(data)
+        points = packed.points()
     except ValueError as error:
         raise typer.BadParameter(str(error)) from error
-    h = _hierarchy(packed.dataset)
-    if not h.fingerprint.startswith(packed.fingerprint):
-        raise typer.BadParameter(f"the file was made from a different version of '{packed.dataset}'")
-    points = packed.points()
-    mean, low, high = mbb.interval(average_precision(h, points, packed.geometry), 1234)
+    if isinstance(packed, grow.Seed) and packed.dataset not in datasets.DATASETS:
+        # The file brings its own tree, for example one drawn in the browser.
+        labels = [str(i) for i in range(packed.nodes)]
+        h = datasets.from_parents(packed.dataset, labels, packed.parent.tolist())
+    else:
+        h = _hierarchy(packed.dataset)
+        if not h.fingerprint.startswith(packed.fingerprint):
+            raise typer.BadParameter(f"the file was made from a different version of '{packed.dataset}'")
+    if isinstance(packed, grow.Seed):
+        geometry, form = "poincare", f"table, grown in {packed.steps} steps, digest verified"
+    else:
+        geometry = packed.geometry
+        form = f"{'table' if len(packed.arrays) == 1 else 'tensor train'}, {packed.fmt}"
+    mean, low, high = mbb.interval(average_precision(h, points, geometry), 1234)
     pairs = sample_pairs(h, 10_000, 1234)
-    measured = pair_distance(points, pairs, packed.geometry)
-    drift = distortion(measured, tree_distance(h, pairs), rescale=True)
-    form = "table" if len(packed.arrays) == 1 else "tensor train"
-    typer.echo(f"{packed.dataset}: {packed.nodes} nodes, {packed.geometry} {form}, {packed.fmt}")
+    drift = distortion(pair_distance(points, pairs, geometry), tree_distance(h, pairs), rescale=True)
+    typer.echo(f"{packed.dataset}: {packed.nodes} nodes, {geometry} {form}")
     typer.echo(f"size        {file.stat().st_size} bytes")
     typer.echo(f"MAP         {mean:.4f} (95% interval {low:.4f} to {high:.4f})")
     typer.echo(f"distortion  {drift:.4f} against tree distance, after the best global rescaling")

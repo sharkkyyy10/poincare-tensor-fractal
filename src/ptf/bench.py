@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from ptf import container, contfrac, datasets, mbb, succinct, tt
+from ptf import container, contfrac, datasets, grow, mbb, succinct, tt
 from ptf.datasets import Hierarchy
 from ptf.eval import average_precision, distortion, pair_distance, sample_pairs, tree_distance
 from ptf.rng import rng
@@ -133,17 +133,10 @@ def measure(job: Job) -> list[Result]:
     original = pair_distance(table, pairs, job.geometry)
     results = []
 
-    def record(kind: str, rank: int, arrays: list[FloatArray], fmt: str, place: Any = None) -> None:
-        data = container.pack(arrays, fmt, job.geometry, len(h), job.dataset, h.fingerprint)
-        points = container.unpack(data).points()
-        if place is not None:
-            points = points[place]
+    def score(
+        kind: str, rank: int, fmt: str, points: FloatArray, size: int, values: int, bits: float
+    ) -> None:
         measured = pair_distance(points, pairs, job.geometry)
-        values = sum(a.size for a in arrays)
-        if fmt.startswith("cf"):
-            bits = sum(contfrac.stream_bits(a, int(fmt[2:])) for a in arrays) / values
-        else:
-            bits = float(fmt[3:]) if fmt.startswith("int") else float(fmt[2:])
         results.append(
             Result(
                 dataset=job.dataset,
@@ -153,7 +146,7 @@ def measure(job: Job) -> list[Result]:
                 rank=rank,
                 fmt=fmt,
                 seed=job.seed,
-                size=len(data),
+                size=size,
                 values=values,
                 bits_per_value=bits,
                 tree_distortion=distortion(measured, tree, rescale=True),
@@ -161,6 +154,18 @@ def measure(job: Job) -> list[Result]:
                 precision=average_precision(h, points, job.geometry),
             )
         )
+
+    def record(kind: str, rank: int, arrays: list[FloatArray], fmt: str, place: Any = None) -> None:
+        data = container.pack(arrays, fmt, job.geometry, len(h), job.dataset, h.fingerprint)
+        points = container.unpack(data).points()
+        if place is not None:
+            points = points[place]
+        values = sum(a.size for a in arrays)
+        if fmt.startswith("cf"):
+            bits = sum(contfrac.stream_bits(a, int(fmt[2:])) for a in arrays) / values
+        else:
+            bits = float(fmt[3:]) if fmt.startswith("int") else float(fmt[2:])
+        score(kind, rank, fmt, points, len(data), values, bits)
 
     tuning = TuneConfig(steps=job.plan.steps, seed=job.seed)
     retrained = tune(h, [coordinates], job.geometry, tuning)
@@ -181,6 +186,15 @@ def measure(job: Job) -> list[Result]:
             cores = tt.balance(tt.tt_svd(tt.tensorize(coordinates[order]), rank))
             tuned = tt.balance(tune(twin, cores, job.geometry, tuning))
             record("tt_shuffled", rank, tuned, "int8", np.argsort(order))
+    if first:
+        data, grown = grow.pack(h.parent, job.dataset, h.fingerprint, job.dim, job.plan.steps, job.seed)
+        score("grown", 0, "grown", grown, len(data), grown.size, 8 * len(data) / grown.size)
+        # Controls: the same vectors stored as a table, and trains that start from them.
+        coordinates = to_chart(job.geometry, grown)
+        record("table_grown", 0, [coordinates], "int8")
+        for rank in job.plan.ranks:
+            cores = tt.balance(tt.tt_svd(tt.tensorize(coordinates), rank))
+            record("tt_grown", rank, tt.balance(tune(h, cores, job.geometry, tuning)), "int8")
     return results
 
 
@@ -297,6 +311,7 @@ def curves(plan: Plan) -> dict[str, dict[str, Any]]:
     low, high = plan.tt_dims[0], plan.tt_dims[-1]
     return {
         "ours": {"kind": "tt", "geometry": "poincare", "dim": low, "format": "int8"},
+        "ours:grown": {"kind": "grown"},
         "baseline:tt_svd": {"kind": "tt_svd", "geometry": "poincare", "dim": low, "format": "int8"},
         "baseline:euclid_tt": {"kind": "tt", "geometry": "euclidean", "dim": high, "format": "int8"},
         "baseline:poincare_table": {"kind": "table_tuned", "geometry": "poincare", "format": "int8"},

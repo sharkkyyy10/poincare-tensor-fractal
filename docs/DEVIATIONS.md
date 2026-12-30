@@ -9,7 +9,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **MBB validator:** section 12 names `scripts/validate_mbb.py`; the appendix and `check.sh` use
   `scripts/validate_mbb.mjs`, which is the one shipped.
 - **Deploy script:** Cloudflare answers HTTP 202 to an asset upload that is accepted but not the last one, and
-  the appendix version stopped there. `scripts/deploy.sh` now accepts 202. This is its only change.
+  the appendix version stopped there. `scripts/deploy.sh` now accepts 202. It also checks that
+  the live site sends its security headers, which `scripts/cf-assets.mjs` now uploads from `site/_headers`.
 - **Commit `716cc0e`** contains phase 1 (hyperbolic geometry and training) but repeats the message of the
   bootstrap commit. Correcting a pushed message needs a force-push, which the project rules forbid.
 
@@ -27,6 +28,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **Tuned trains.** TT-SVD, with or without the planned ALS refinement, loses the hierarchy at every rank up to
   16. `ptf/tune.py` retrains the cores on the hierarchy loss. The planned pipeline stays in the benchmark as
   `baseline:tt_svd`, and `ptf compress --no-tune` still runs it.
+- **Grown files** (`grow.py`, version 0.2) are an addition: the file stores the tree and the reader trains the
+  vectors again with exactly rounded operations. `ours:grown` is their curve in `results/mbb.json`.
 - **Tuned baselines.** Retraining helps plain tables too, so the table curves use tables that get the same
   retraining. Each geometry and format has its own rate from its own sweep. The untuned tables are in
   `results/frontier.json` as `table`.
@@ -43,9 +46,10 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **Two extra baselines** the plan does not ask for: the bare tree in two bits per node, which is lossless, and
   the node numbering alone. A shuffled-id control measures what the depth-first numbering contributes.
 - **Extra modules:** `rng.py`, `mbb.py`, `container.py` (the `.ptf` file), `succinct.py`, `tune.py`, `disk.py`,
-  `align.py` and `report.py`.
+  `align.py`, `grow.py` and `report.py`.
 
 ## Browser
 
 - **The disk layout is constructed, not trained.** A trained two-dimensional embedding ranks ancestors better but
   distorts tree distances far more and lets branches overlap. The site states the scores of the layout it draws.
+- **Trees of the reader's own** are an addition of version 0.2, with limits on size and depth.

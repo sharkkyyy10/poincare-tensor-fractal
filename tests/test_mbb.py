@@ -25,7 +25,7 @@ def test_interval_brackets_the_mean_and_is_seeded() -> None:
 def test_cli_reports_version() -> None:
     result = CliRunner().invoke(app, ["version"])
     assert result.exit_code == 0
-    assert result.output.strip() == "0.1.0"
+    assert result.output.strip() == "0.2.0"
 
 
 def test_committed_results_have_a_baseline() -> None:

@@ -68,7 +68,9 @@ def test_quick_bench_is_reproducible_and_complete(tmp_path: Path) -> None:
     assert {"baseline:euclid_tt", "baseline:parentheses"} <= set(methods)
     frontier = json.loads((tmp_path / "a" / "frontier.json").read_text())
     kinds = {row["kind"] for row in frontier["rows"]}
-    assert kinds == {"table", "table_tuned", "tt", "tt_svd", "tt_shuffled", "parentheses", "id_order"}
+    tables = {"table", "table_tuned", "table_grown"}
+    trains = {"tt", "tt_svd", "tt_shuffled", "tt_grown"}
+    assert kinds == tables | trains | {"grown", "parentheses", "id_order"}
 
 
 def test_eval_command_reads_a_compressed_file(tmp_path: Path) -> None:

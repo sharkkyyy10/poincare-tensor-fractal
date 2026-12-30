@@ -1,7 +1,9 @@
+import { fromLink, type Outline, toLink } from "../grow/outline";
 import { Morph } from "./diff";
+import { layout } from "./layout";
 import { apply, glide, IDENTITY } from "./mobius";
-import { FAMILIES, familyColors, OTHER } from "./palette";
-import { type DiskData, fold, Tree } from "./tree";
+import { branchColors, FAMILIES, familyColors, OTHER } from "./palette";
+import { type DiskData, fold, Tree, type Version } from "./tree";
 import { decode, encode } from "./url";
 import { DiskView } from "./view";
 
@@ -10,11 +12,33 @@ const FLIGHT_MS = 3200;
 
 type Need = <T extends Element>(selector: string) => T;
 
+/** Everything the disk shows: the bundled animals in two versions, or one tree of the reader's own. */
+interface World {
+  labels: string[];
+  before: Version;
+  after: Version;
+  now: Tree;
+  past: Tree;
+  morph: Morph;
+  color: string[];
+  legend: { name: string; color: string }[];
+  /** The packed text of the reader's own tree. */
+  own?: string;
+}
+
+function world(labels: string[], before: Version, after: Version): World {
+  const now = new Tree(labels, after.parent);
+  const past = new Tree(labels, before.parent);
+  const color = familyColors(now, past);
+  return { labels, before, after, now, past, morph: new Morph(before, after), color, legend: FAMILIES };
+}
+
 /** Connects the disk to the page: search, breadcrumb, member list, tour, and the two versions of the tree. */
 export class Browser {
-  private readonly now: Tree;
-  private readonly past: Tree;
-  private readonly morph: Morph;
+  /** Told about every change of tree, with the nodes in depth-first order. */
+  onTree: (parent: number[], own: boolean) => void = () => {};
+  private readonly animals: World;
+  private world: World;
   private readonly disk: DiskView;
   /** 0 shows the old classification, 1 the current one. */
   private time = 1;
@@ -26,19 +50,69 @@ export class Browser {
     private readonly mayAnimate: () => boolean,
     private readonly versions: boolean,
   ) {
-    this.now = new Tree(data.labels, data.now.parent);
-    this.past = new Tree(data.labels, data.past.parent);
-    this.morph = new Morph(data.past, data.now);
-    const color = familyColors(this.now, this.past);
-    const scene = { tree: this.now, color, marked: new Set<number>(), ...this.morph.at(1) };
-    this.disk = new DiskView(need("#disk"), scene, mayAnimate);
+    this.animals = world(data.labels, data.past, data.now);
+    this.world = this.animals;
+    this.disk = new DiskView(need("#disk"), this.scene(), mayAnimate);
   }
 
   private get tree(): Tree {
-    return this.time < 0.5 ? this.past : this.now;
+    return this.time < 0.5 ? this.world.past : this.world.now;
   }
 
-  start(): void {
+  private scene() {
+    const { now, color, morph } = this.world;
+    const moved = this.versions ? morph.status.flatMap((s, i) => (s === "moved" ? [i] : [])) : [];
+    return { tree: now, color, marked: new Set(moved), ...morph.at(1) };
+  }
+
+  /** Show a tree of the reader's own. Throws when it cannot be drawn. */
+  async open(outline: Outline): Promise<void> {
+    const version = layout(outline.parent);
+    const base = world(outline.labels, version, version);
+    this.enter({ ...base, ...branchColors(base.now), own: await toLink(outline) });
+  }
+
+  /** Return to the bundled animals. */
+  close(): void {
+    this.enter(this.animals);
+  }
+
+  private enter(next: World): void {
+    this.interrupt();
+    this.world = next;
+    this.time = 1;
+    this.disk.scene = this.scene();
+    this.disk.selected = 0;
+    const own = next.own !== undefined;
+    this.need<HTMLElement>("#versions").hidden = own || !this.versions;
+    this.need<HTMLElement>("#tour").hidden = own;
+    this.need<HTMLElement>("#own-close").hidden = !own;
+    this.disk.canvas.setAttribute(
+      "aria-label",
+      `Poincaré disk showing ${own ? "your own tree" : "the animal taxonomy"}. Drag to move; click a node to ` +
+        "centre it. The panel beside it offers the same navigation with the keyboard.",
+    );
+    this.legend();
+    this.describe(0);
+    this.disk.setView(IDENTITY);
+    this.announce();
+  }
+
+  private announce(): void {
+    const { own, now, after } = this.world;
+    // The aligned animal list keeps removed groups, so its ids have gaps; number the present nodes afresh.
+    const order: number[] = [];
+    const stack = [0];
+    for (let i = stack.pop(); i !== undefined; i = stack.pop()) {
+      order.push(i);
+      stack.push(...[...(now.children[i] as number[])].reverse());
+    }
+    const place = new Map(order.map((node, i) => [node, i]));
+    const parent = order.map((node) => place.get(after.parent[node] as number) ?? -1);
+    this.onTree(parent, own !== undefined);
+  }
+
+  async start(): Promise<void> {
     const { need, disk } = this;
     disk.onSelect = (node) => this.describe(node);
     disk.onMove = (settled) => this.report(settled);
@@ -59,9 +133,13 @@ export class Browser {
       });
     });
     need("#tour").addEventListener("click", () => void this.tour());
+    if (this.versions) {
+      this.offerVersions();
+      this.offerLinks();
+    }
     this.legend();
-    if (this.versions) this.offerVersions();
-    if (!this.restore()) {
+    this.announce();
+    if (!(await this.restore())) {
       this.describe(0);
       disk.setView(IDENTITY);
     }
@@ -74,27 +152,26 @@ export class Browser {
   }
 
   private go(node: number): Promise<void> {
-    if (!this.tree.has(node)) this.setTime(this.now.has(node) ? 1 : 0);
+    if (!this.tree.has(node)) this.setTime(this.world.now.has(node) ? 1 : 0);
     return this.disk.flyTo(node);
   }
 
   private search(input: HTMLInputElement): void {
     this.interrupt();
-    const hit = this.now.find(input.value);
+    const hit = this.world.now.find(input.value);
     if (hit !== undefined) {
       void this.go(hit);
       return;
     }
-    input.setCustomValidity(
-      input.value.trim() ? "Nothing here has that name. Try a group such as Aves." : "Type a name first.",
-    );
+    input.setCustomValidity(input.value.trim() ? "Nothing here has that name." : "Type a name first.");
     input.reportValidity();
   }
 
   /** Offer a dozen matching names instead of a list of thousands. */
   private suggest(text: string): void {
     const q = fold(text);
-    const hits = q.length < 2 ? [] : this.now.labels.filter((label) => fold(label).includes(q)).slice(0, 12);
+    const hits =
+      q.length < 2 ? [] : this.world.labels.filter((label) => fold(label).includes(q)).slice(0, 12);
     this.need("#names").replaceChildren(...hits.map((label) => new Option(undefined, label)));
   }
 
@@ -102,7 +179,7 @@ export class Browser {
     const id = this.interrupt();
     this.setTime(1);
     for (const name of TOUR) {
-      const node = this.now.find(name);
+      const node = this.world.now.find(name);
       if (node === undefined) continue;
       await this.go(node);
       await new Promise((resolve) => setTimeout(resolve, this.mayAnimate() ? 900 : 1500));
@@ -114,7 +191,7 @@ export class Browser {
     const before = this.tree;
     this.time = time;
     const { disk } = this;
-    disk.scene = { ...disk.scene, ...this.morph.at(time), tree: this.tree };
+    disk.scene = { ...disk.scene, ...this.world.morph.at(time), tree: this.tree };
     if (this.versions) {
       const slider = this.need<HTMLInputElement>("#time");
       slider.value = String(time);
@@ -132,7 +209,8 @@ export class Browser {
   }
 
   private offerVersions(): void {
-    const { need, morph, data } = this;
+    const { need, data } = this;
+    const { morph, now } = this.animals;
     need<HTMLElement>("#versions").hidden = false;
     const slider = need<HTMLInputElement>("#time");
     slider.addEventListener("input", () => {
@@ -143,9 +221,8 @@ export class Browser {
     const picker = need<HTMLSelectElement>("#moves");
     const name = (i: number | undefined) => data.labels[i as number] as string;
     const moved = morph.status.flatMap((s, i) => (s === "moved" ? [i] : []));
-    this.disk.scene.marked = new Set(moved);
     moved
-      .sort((a, b) => (this.now.leaves[b] as number) - (this.now.leaves[a] as number))
+      .sort((a, b) => (now.leaves[b] as number) - (now.leaves[a] as number))
       .forEach((i) => {
         const text = `${name(i)}: from ${name(data.past.parent[i])} to ${name(data.now.parent[i])}`;
         picker.add(new Option(text, String(i)));
@@ -159,7 +236,12 @@ export class Browser {
       `${count("moved")} branches changed place, carrying ${count("carried")} nodes with them; ` +
       `${count("added")} nodes are new and ${count("removed")} groups are gone. Only selected, well-known changes ` +
       `are shown. Dashed rings mark branches that moved.`;
+  }
+
+  private offerLinks(): void {
+    const { need } = this;
     const share = need<HTMLButtonElement>("#share");
+    share.hidden = false;
     share.addEventListener("click", async () => {
       this.report(true);
       try {
@@ -172,7 +254,7 @@ export class Browser {
         share.textContent = "Copy link to this view";
       }, 2000);
     });
-    window.addEventListener("hashchange", () => this.restore());
+    window.addEventListener("hashchange", () => void this.restore());
   }
 
   /** Go back to the old version, visit a branch there, and follow it to its new place. */
@@ -206,7 +288,7 @@ export class Browser {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "link";
-    b.textContent = this.data.labels[node] as string;
+    b.textContent = this.world.labels[node] as string;
     b.addEventListener("click", () => {
       this.interrupt();
       void this.go(node);
@@ -228,9 +310,12 @@ export class Browser {
     const depth = tree.depth[node] as number;
     const where =
       depth === 0 ? "the root of the tree" : `${depth} ${depth === 1 ? "step" : "steps"} from the root`;
+    const branches = `${members.length} ${members.length === 1 ? "branch" : "branches"}`;
+    const one = this.world.own === undefined ? "animal" : "leaf";
+    const many = count === 1 ? one : one === "leaf" ? "leaves" : "animals";
     need("#node-facts").textContent = members.length
-      ? `${count.toLocaleString("en")} animals in ${members.length} branches, ${where}`
-      : `One animal, ${where}`;
+      ? `${count.toLocaleString("en")} ${many} in ${branches}, ${where}`
+      : `One ${one}, ${where}`;
     need("#children").replaceChildren(...members.map(item));
   }
 
@@ -240,18 +325,33 @@ export class Browser {
     const { canvas, view } = disk;
     canvas.dataset.settled = String(settled);
     if (!settled) return;
-    canvas.dataset.centre = this.data.labels[disk.central()] as string;
+    canvas.dataset.centre = this.world.labels[disk.central()] as string;
     canvas.dataset.a = `${view.a.re},${view.a.im}`;
     if (!this.versions) return;
-    const link = encode({ view, node: this.data.labels[disk.selected] as string, time: this.time });
+    const { own, labels } = this.world;
+    // Names in a pasted tree may repeat, so its nodes go by number.
+    const node = own === undefined ? (labels[disk.selected] as string) : String(disk.selected);
+    const link = encode({ view, node, time: this.time, ...(own === undefined ? {} : { tree: own }) });
     if (window.location.hash !== link) window.history.replaceState(null, "", link);
   }
 
   /** Show the view a link describes. False when the address holds none. */
-  private restore(): boolean {
+  private async restore(): Promise<boolean> {
     const state = this.versions ? decode(window.location.hash) : undefined;
-    const node = state ? this.data.labels.indexOf(state.node) : -1;
-    if (!state || node < 0) return false;
+    if (!state) return false;
+    if (state.tree !== this.world.own) {
+      const outline = state.tree === undefined ? undefined : await fromLink(state.tree);
+      if (state.tree !== undefined && !outline) return false;
+      try {
+        if (outline) await this.open(outline);
+        else this.close();
+      } catch {
+        return false;
+      }
+    }
+    const { own, labels } = this.world;
+    const node = own === undefined ? labels.indexOf(state.node) : Number(state.node);
+    if (!Number.isInteger(node) || node < 0 || node >= labels.length) return false;
     this.interrupt();
     this.setTime(state.time);
     if (!this.tree.has(node)) return false;
@@ -263,8 +363,9 @@ export class Browser {
 
   private legend(): void {
     const { need, data } = this;
+    const { own, legend, labels } = this.world;
     need("#families").replaceChildren(
-      ...[...FAMILIES, { name: "Everything else", color: OTHER }].map(({ name, color }) => {
+      ...[...legend, { name: "Everything else", color: OTHER }].map(({ name, color }) => {
         const li = document.createElement("li");
         const swatch = document.createElement("span");
         swatch.className = "swatch dot";
@@ -273,6 +374,13 @@ export class Browser {
         return li;
       }),
     );
+    need<HTMLElement>("#versions-note").hidden = own !== undefined;
+    if (own !== undefined) {
+      need("#layout-note").textContent =
+        `${labels.length.toLocaleString("en")} nodes, laid out in your browser by the same construction. ` +
+        "Nothing was sent anywhere: the tree lives in the part of the address that browsers keep to themselves.";
+      return;
+    }
     const { map, tree_distortion } = data.now.quality;
     const nodes = data.now.parent.filter((p) => p !== -2).length;
     need("#layout-note").textContent =

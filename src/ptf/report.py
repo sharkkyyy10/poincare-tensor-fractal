@@ -17,6 +17,7 @@ Row = dict[str, Any]
 BUDGETS = (512, 1024, 2048, 4096, 8192, 16384, 32768)
 TOLERANCE = 0.002
 NAMES = {
+    "ours:grown": "Grown from the tree",
     "ours": "Hyperbolic train, tuned",
     "baseline:tt_svd": "Hyperbolic train, TT-SVD only",
     "baseline:euclid_tt": "Euclidean train, tuned",
@@ -111,6 +112,28 @@ def order_value(rows: list[Row], dataset: str) -> list[dict[str, Any]]:
     return out
 
 
+def controls(rows: list[Row], dataset: str) -> list[dict[str, Any]]:
+    """Where the grown file's quality comes from: the same vectors stored in the other formats."""
+    (grown,) = pick(rows, dataset=dataset, kind="grown")
+    wide = max(
+        pick(rows, dataset=dataset, kind="table_tuned", geometry="poincare", format="int8"),
+        key=lambda r: r["map"],
+    )
+    (stored,) = pick(rows, dataset=dataset, kind="table_grown")
+    train = pick(rows, dataset=dataset, kind="tt_grown")[-1]
+    (plain,) = pick(
+        rows,
+        dataset=dataset,
+        kind="tt",
+        geometry="poincare",
+        dim=train["dim"],
+        rank=train["rank"],
+        format="int8",
+    )
+    named = {"grown": grown, "stored": stored, "train": train, "best_table": wide, "own_train": plain}
+    return [{"name": name, "bytes": r["bytes"], "map": r["map"]} for name, r in named.items()]
+
+
 def build(frontier: dict[str, Any]) -> dict[str, Any]:
     """Everything the site and the README conclude."""
     rows = frontier["rows"]
@@ -118,6 +141,7 @@ def build(frontier: dict[str, Any]) -> dict[str, Any]:
         "generated_by": "ptf report",
         "winners": {name: winners(rows, name) for name in frontier["datasets"]},
         "fractions": fractions(rows),
+        "controls": {name: controls(rows, name) for name in frontier["datasets"]},
         "order": {name: order_value(rows, name) for name in frontier["datasets"]},
     }
 
@@ -166,7 +190,20 @@ def markdown(frontier: dict[str, Any], report: dict[str, Any]) -> dict[str, str]
         [str(o["rank"]), f"{o['bytes']:,}", f"{o['map']:.3f}", f"{o['shuffled']:.3f}"]
         for o in report["order"][head]
     ]
+    what = {
+        "grown": "Grown from the tree",
+        "stored": "The same vectors, stored as int8",
+        "best_table": "Best trained and retrained table",
+        "train": "Train started from the grown vectors",
+        "own_train": "Train started from the trained table",
+    }
+    cells = {
+        name: {c["name"]: f"{c['map']:.3f} in {c['bytes']:,}" for c in report["controls"][name]}
+        for name in frontier["datasets"]
+    }
+    grown = [[text, *(cells[name][key] for name in frontier["datasets"])] for key, text in what.items()]
     return {
+        "grown": _table(["MAP and bytes", *frontier["datasets"]], grown),
         "sizes": _table(["Method", "Setting", "Bytes", "MAP", "95% interval"], sizes),
         "winners": _table(["Budget (bytes)", *frontier["datasets"]], best),
         "fractions": _table(

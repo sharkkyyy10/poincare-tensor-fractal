@@ -38,3 +38,8 @@ it("rejects damaged links", () => {
     expect(decode(bad)).toBeUndefined();
   }
 });
+
+it("carries a tree of the reader's own", () => {
+  const state: LinkState = { view: { a: { re: 0.5, im: 0 }, turn: 0 }, node: "12", time: 1, tree: "abc_-9" };
+  expect(decode(encode(state))).toEqual(state);
+});

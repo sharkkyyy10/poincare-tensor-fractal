@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "poincare-tensor-fractal"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hierarchies embedded in hyperbolic space, factored with tensor trains, explored in an endless Poincaré-disk browser."
 readme = "README.md"
 license = "MIT"

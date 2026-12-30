@@ -16,6 +16,7 @@ export const METHODS: Method[] = [
     color: "#0891b2",
     wanted: { kind: "tt", geometry: "poincare", dim: 10, format: "int8" },
   },
+  { key: "ours:grown", name: "Grown from the tree", color: "#4c9a2a", wanted: { kind: "grown" } },
   {
     key: "baseline:tt_svd",
     name: "Hyperbolic train, TT-SVD only",
@@ -81,7 +82,7 @@ export function sizeChart(host: HTMLElement, tableHost: HTMLElement, data: Front
   const series: Series[] = METHODS.map((m) => ({
     name: m.name,
     color: m.color,
-    shape: m.key === "baseline:parentheses" ? "diamond" : "dot",
+    shape: m.key === "baseline:parentheses" || m.key === "ours:grown" ? "diamond" : "dot",
     points: select(data.rows, dataset, m.wanted).map((r) => point(r, r.bytes, describe(r))),
   }));
   lineChart(host, {
@@ -147,18 +148,18 @@ export function fractionChart(host: HTMLElement, data: Frontier, dataset: string
 
 /** The headline numbers, read from the committed results so that text and data cannot drift apart. */
 export function summary(host: HTMLElement, mbb: Mbb, data: Frontier): void {
-  const at = (wanted: Partial<Row>) => select(data.rows, mbb.dataset, { format: "int8", ...wanted })[0];
-  const ours = at({ kind: "tt", geometry: "poincare", dim: 10, rank: 16 });
-  const wide = at({ kind: "table_tuned", geometry: "poincare", dim: 10 });
-  const flat = at({ kind: "tt", geometry: "euclidean", dim: 20, rank: 16 });
-  const plain = at({ kind: "tt_svd", geometry: "poincare", dim: 10, rank: 16 });
-  const tree = at({ kind: "parentheses", format: "bits" });
-  if (!ours || !wide || !flat || !plain || !tree) return;
+  const at = (wanted: Partial<Row>) => select(data.rows, mbb.dataset, wanted)[0];
+  const grown = at({ kind: "grown" });
+  const ours = at({ kind: "tt", geometry: "poincare", dim: 10, rank: 16, format: "int8" });
+  const wide = at({ kind: "table_tuned", geometry: "poincare", dim: 10, format: "int8" });
+  const flat = at({ kind: "tt", geometry: "euclidean", dim: 20, rank: 16, format: "int8" });
+  const tree = at({ kind: "parentheses" });
+  if (!grown || !ours || !wide || !flat || !tree) return;
   const size = (r: Row) => `${r.bytes.toLocaleString("en")} bytes`;
   host.textContent =
-    `On the animal taxonomy, a tuned hyperbolic train of rank 16 reaches MAP ${ours.map.toFixed(3)} in ${size(ours)}. ` +
-    `A plain hyperbolic table with the same tuning reaches ${wide.map.toFixed(3)}, but needs ${size(wide)}. ` +
-    `In flat space the train stops at ${flat.map.toFixed(3)}, and without tuning at ${plain.map.toFixed(3)}. ` +
+    `On the animal taxonomy, vectors grown from a file of ${size(grown)} reach MAP ${grown.map.toFixed(3)}. ` +
+    `A tensor train that stores its numbers reaches ${ours.map.toFixed(3)} in ${size(ours)}, and a plain ` +
+    `hyperbolic table ${wide.map.toFixed(3)} in ${size(wide)}. In flat space the train stops at ${flat.map.toFixed(3)}. ` +
     `The bare tree answers ancestor queries perfectly in ${size(tree)}, but it is not a table of vectors.`;
 }
 
