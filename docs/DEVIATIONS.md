@@ -10,7 +10,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   `scripts/validate_mbb.mjs`, which is the one shipped.
 - **Deploy script:** Cloudflare answers HTTP 202 to an asset upload that is accepted but not the last one, and
   the appendix version stopped there. `scripts/deploy.sh` now accepts 202. It also checks that
-  the live site sends its security headers, which `scripts/cf-assets.mjs` now uploads from `site/_headers`.
+  the live site sends its security headers, which `scripts/cf-assets.mjs` now uploads from `site/_headers`, and
+  saves the fallback page before searching it: `grep -q` closed the pipe early and made `curl` fail.
 - **Commit `716cc0e`** contains phase 1 (hyperbolic geometry and training) but repeats the message of the
   bootstrap commit. Correcting a pushed message needs a force-push, which the project rules forbid.
 

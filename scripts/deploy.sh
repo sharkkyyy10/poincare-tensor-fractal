@@ -159,8 +159,8 @@ for _ in $(seq 1 15); do
 done
 [[ "$ok" == 1 ]] || die "home page did not come up at $URL"
 curl -fsS "$URL/healthz" | grep -qx "ok" || die "/healthz failed"
-curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep -q "<title>$DISPLAY_NAME" \
-  || die "SPA route fallback failed"
+curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" -o "$WORK/spa.html" \
+  && grep -q "<title>$DISPLAY_NAME" "$WORK/spa.html" || die "SPA route fallback failed"
 curl -fsS -o /dev/null -D "$WORK/headers.txt" "$URL/"
 for h in content-security-policy x-content-type-options strict-transport-security; do
   grep -qi "^$h:" "$WORK/headers.txt" || die "security header $h is missing"
