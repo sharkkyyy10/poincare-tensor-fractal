@@ -109,3 +109,17 @@ def test_grow_command_and_a_file_with_its_own_tree(tmp_path: Path) -> None:
     assert "own: 15 nodes" in result.output
     out.write_bytes(grow.pack(load("catalogue").parent, "catalogue", "0" * 16, steps=5)[0])
     assert runner.invoke(app, ["eval", str(out)]).exit_code != 0
+
+
+@pytest.mark.parametrize(
+    ("parent", "name", "reason"), [([-1], "own", "single node"), ([-1, 0, 0], "animals", "different version")]
+)
+def test_eval_explains_files_it_cannot_score(
+    tmp_path: Path, parent: list[int], name: str, reason: str
+) -> None:
+    out = tmp_path / "x.ptf"
+    fingerprint = animals().fingerprint if name == "animals" else "0" * 16
+    out.write_bytes(grow.pack(np.array(parent), name, fingerprint, steps=5)[0])
+    result = CliRunner().invoke(app, ["eval", str(out)])
+    assert result.exit_code == 2
+    assert reason in result.output

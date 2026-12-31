@@ -23,6 +23,8 @@ def average_precision(h: Hierarchy, table: FloatArray, geometry: str, chunk: int
         raise ValueError("the embedding contains non-finite coordinates")
     space = GEOMETRIES[geometry]
     points = torch.from_numpy(np.asarray(table, dtype=np.float64))
+    # A file may bring a tree of 100,000 nodes; fewer rows at a time keep the memory flat.
+    chunk = max(1, min(chunk, 2**21 // len(h)))
     pairs = h.closure
     starts = [int(s) for s in np.searchsorted(pairs[:, 0], np.arange(len(h) + 1))]
     out: list[float] = []

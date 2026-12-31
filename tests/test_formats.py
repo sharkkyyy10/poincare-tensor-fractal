@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from typer.testing import CliRunner
@@ -13,7 +14,7 @@ from ptf import container, contfrac, quant, tt
 from ptf.cli import app
 from ptf.datasets import balanced
 from ptf.rng import rng
-from ptf.train import TrainConfig, from_chart, save_run, train
+from ptf.train import Run, TrainConfig, from_chart, save_run, train
 
 
 @pytest.mark.parametrize("fmt", ["fp32", "fp16", "int2", "int5", "int8", "int12"])
@@ -100,13 +101,27 @@ def test_files_round_trip_and_reject_damage(fmt: str) -> None:
 def test_compress_command(tmp_path: Path) -> None:
     h = balanced()
     config = TrainConfig(dim=3, epochs=0)
-    save_run(tmp_path / "run.pt", "balanced", config, train(h, config))
+    save_run(tmp_path / "run.pt", Run("balanced", h.fingerprint, config, train(h, config)))
     args = ["compress", str(tmp_path / "run.pt"), "--tt-rank", "2", "--quant", "int8", "--no-tune"]
     out = tmp_path / "run.ptf"
     result = CliRunner().invoke(app, [*args, "--out", str(out)])
     assert result.exit_code == 0, result.output
     assert container.unpack(out.read_bytes()).points().shape == (len(h), 3)
     assert f"{out.stat().st_size} bytes" in result.output
+
+
+def test_compress_refuses_files_that_are_not_runs_of_this_tree(tmp_path: Path) -> None:
+    h, config = balanced(), TrainConfig(dim=3, epochs=0)
+    path = tmp_path / "run.pt"
+    args = ["compress", str(path), "--no-tune", "--out", str(tmp_path / "run.ptf")]
+    save_run(path, Run("balanced", "0" * 64, config, train(h, config)))
+    changed = CliRunner().invoke(app, args)
+    assert (changed.exit_code, "different version" in changed.output) == (2, True)
+    torch.save({"dataset": "balanced"}, tmp_path / "part.pt")
+    for damaged in (b"", b"# not a run", path.read_bytes()[:500], (tmp_path / "part.pt").read_bytes()):
+        path.write_bytes(damaged)
+        result = CliRunner().invoke(app, args)
+        assert (result.exit_code, "not a run" in result.output) == (2, True)
 
 
 def _damaged_files() -> list[bytes]:

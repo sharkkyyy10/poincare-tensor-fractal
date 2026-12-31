@@ -9,7 +9,7 @@ from ptf import bench, succinct
 from ptf.cli import app
 from ptf.datasets import animals, balanced, catalogue
 from ptf.eval import distortion, sample_pairs, tree_distance
-from ptf.train import TrainConfig, save_run, train
+from ptf.train import Run, TrainConfig, save_run, train
 
 
 def test_tree_distance_matches_a_breadth_first_walk() -> None:
@@ -75,7 +75,8 @@ def test_quick_bench_is_reproducible_and_complete(tmp_path: Path) -> None:
 
 def test_eval_command_reads_a_compressed_file(tmp_path: Path) -> None:
     config = TrainConfig(dim=3, epochs=1)
-    save_run(tmp_path / "run.pt", "modules", config, train(bench.datasets.modules(), config))
+    h = bench.datasets.modules()
+    save_run(tmp_path / "run.pt", Run("modules", h.fingerprint, config, train(h, config)))
     out = tmp_path / "run.ptf"
     run = CliRunner().invoke(app, ["compress", str(tmp_path / "run.pt"), "--tt-rank", "0", "--out", str(out)])
     assert run.exit_code == 0, run.output

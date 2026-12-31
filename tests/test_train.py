@@ -10,6 +10,7 @@ from ptf.datasets import balanced, from_parents
 from ptf.eval import average_precision
 from ptf.train import (
     GEOMETRIES,
+    Run,
     TrainConfig,
     load_run,
     ranking_gradient,
@@ -88,7 +89,13 @@ def test_train_command_round_trips(tmp_path: Path) -> None:
     h = balanced(2, 2)
     config = TrainConfig(dim=2, epochs=2)
     table = train(h, config)
-    save_run(out, "balanced", config, table)
-    name, loaded, again = load_run(out)
-    assert (name, loaded) == ("balanced", config)
-    assert np.array_equal(table, again)
+    save_run(out, Run("balanced", h.fingerprint, config, table))
+    again = load_run(out)
+    assert (again.dataset, again.fingerprint, again.config) == ("balanced", h.fingerprint, config)
+    assert np.array_equal(table, again.table)
+    assert (
+        CliRunner()
+        .invoke(app, ["train", "--dataset", "balanced", "--seed", "-1", "--out", str(out)])
+        .exit_code
+        == 2
+    )

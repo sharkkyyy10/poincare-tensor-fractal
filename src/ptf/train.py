@@ -7,6 +7,7 @@ Positives are the transitive closure. For a node ``u``, an ancestor ``v`` and sa
 
 from __future__ import annotations
 
+import pickle
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
@@ -162,13 +163,28 @@ def from_chart(geometry: str, coordinates: FloatArray) -> FloatArray:
     return np.asarray(GEOMETRIES[geometry].unchart(torch.from_numpy(coordinates)).numpy(), dtype=np.float64)
 
 
-def save_run(path: Path, dataset: str, config: TrainConfig, table: FloatArray) -> None:
+@dataclass(frozen=True)
+class Run:
+    """An uncompressed embedding, tied by its fingerprint to the exact tree it was trained on."""
+
+    dataset: str
+    fingerprint: str
+    config: TrainConfig
+    table: FloatArray
+
+
+def save_run(path: Path, run: Run) -> None:
     """Store an uncompressed embedding with everything needed to evaluate it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"dataset": dataset, "config": asdict(config), "table": torch.from_numpy(table)}, path)
+    content = {"dataset": run.dataset, "fingerprint": run.fingerprint, "config": asdict(run.config)}
+    torch.save({**content, "table": torch.from_numpy(run.table)}, path)
 
 
-def load_run(path: Path) -> tuple[str, TrainConfig, FloatArray]:
+def load_run(path: Path) -> Run:
     """Read a file written by :func:`save_run`; only tensors and plain values are unpickled."""
-    raw = torch.load(path, weights_only=True)
-    return raw["dataset"], TrainConfig(**raw["config"]), raw["table"].numpy()
+    try:
+        raw = torch.load(path, weights_only=True)
+        config = TrainConfig(**raw["config"])
+        return Run(raw["dataset"], raw["fingerprint"], config, raw["table"].numpy())
+    except (pickle.UnpicklingError, RuntimeError, EOFError, KeyError, TypeError, AttributeError) as error:
+        raise ValueError("not a run written by this version of `ptf train`") from error

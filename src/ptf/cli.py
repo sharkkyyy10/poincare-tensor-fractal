@@ -47,7 +47,7 @@ def train_command(
     dim: int = typer.Option(10, min=1, help="Embedding dimension."),
     geometry: str = typer.Option("poincare", help="poincare or euclidean."),
     epochs: int = typer.Option(100, min=1),
-    seed: int = typer.Option(1234),
+    seed: int = typer.Option(1234, min=0),
     out: Path = typer.Option(..., help="Where to write the run (.pt)."),
 ) -> None:
     """Train an embedding table for a hierarchy."""
@@ -56,7 +56,7 @@ def train_command(
     h = _hierarchy(dataset)
     config = training.TrainConfig(geometry=geometry, dim=dim, epochs=epochs, seed=seed)
     table = training.train(h, config)
-    training.save_run(out, dataset, config, table)
+    training.save_run(out, training.Run(dataset, h.fingerprint, config, table))
     quality = float(average_precision(h, table, geometry).mean())
     typer.echo(f"{h.name}: {len(h)} nodes, dim {dim}, {geometry}, MAP {quality:.4f}, wrote {out}")
 
@@ -71,10 +71,14 @@ def compress_command(
     out: Path = typer.Option(..., help="Where to write the .ptf file."),
 ) -> None:
     """Compress a trained table into a .ptf file."""
-    dataset, config, table = training.load_run(run)
+    try:
+        source = training.load_run(run)
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+    dataset, config, table = source.dataset, source.config, source.table
     h = _hierarchy(dataset)
-    if len(h) != len(table):
-        raise typer.BadParameter(f"'{dataset}' has {len(h)} nodes here, but the run has {len(table)}")
+    if h.fingerprint != source.fingerprint or len(h) != len(table):
+        raise typer.BadParameter(f"the run was trained on a different version of '{dataset}'")
     arrays = [training.to_chart(config.geometry, table)]
     if tt_rank:
         tensor = tt.tensorize(arrays[0])
@@ -129,8 +133,10 @@ def eval_command(
         h = datasets.from_parents(packed.dataset, labels, packed.parent.tolist())
     else:
         h = _hierarchy(packed.dataset)
-        if not h.fingerprint.startswith(packed.fingerprint):
+        if packed.nodes != len(h) or not h.fingerprint.startswith(packed.fingerprint):
             raise typer.BadParameter(f"the file was made from a different version of '{packed.dataset}'")
+    if len(h) < 2:
+        raise typer.BadParameter("a tree with a single node has nothing to score")
     if isinstance(packed, grow.Seed):
         geometry, form = "poincare", f"table, grown in {packed.steps} steps, digest verified"
     else:
@@ -195,5 +201,6 @@ def export_vectors_command(
     out: Path = typer.Option(Path("site/tests/fixtures/mobius.json"), help="Where to write the vectors."),
 ) -> None:
     """Write reference values for the browser's geometry tests."""
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(disk.vectors()) + "\n", encoding="utf-8")
     typer.echo(f"wrote {out}")

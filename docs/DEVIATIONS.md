@@ -22,7 +22,8 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **The second release** of the taxonomy is an edit script that restores selected textbook placements from
   around 1990. It is a real change of knowledge instead of an artificial one.
 - **The module tree** depends on the Python version and on this package's own files. Result files record the
-  fingerprint of every hierarchy they describe, and `ptf eval` refuses a file made from a different tree.
+  fingerprint of every hierarchy they describe. `ptf eval` refuses a file made from a different tree, and
+  `ptf compress` refuses such a run.
 
 ## Method
 
