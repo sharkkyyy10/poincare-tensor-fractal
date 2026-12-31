@@ -43,6 +43,8 @@ export class Browser {
   /** 0 shows the old classification, 1 the current one. */
   private time = 1;
   private activity = 0;
+  /** Counts requests for another tree. Unpacking takes a moment, and only the latest request may win. */
+  private request = 0;
 
   constructor(
     private readonly data: DiskData,
@@ -67,13 +69,20 @@ export class Browser {
 
   /** Show a tree of the reader's own. Throws when it cannot be drawn. */
   async open(outline: Outline): Promise<void> {
+    const id = ++this.request;
+    const packed = await toLink(outline);
+    if (id === this.request) this.show(outline, packed);
+  }
+
+  private show(outline: Outline, own: string): void {
     const version = layout(outline.parent);
     const base = world(outline.labels, version, version);
-    this.enter({ ...base, ...branchColors(base.now), own: await toLink(outline) });
+    this.enter({ ...base, ...branchColors(base.now), own });
   }
 
   /** Return to the bundled animals. */
   close(): void {
+    this.request++;
     this.enter(this.animals);
   }
 
@@ -127,9 +136,9 @@ export class Browser {
       this.suggest(input.value);
     });
     need("#home").addEventListener("click", () => {
-      this.interrupt();
+      const id = this.interrupt();
       void disk.flyTo(0).then(() => {
-        if (disk.selected === 0) disk.setView(IDENTITY);
+        if (id === this.activity) disk.setView(IDENTITY);
       });
     });
     need("#tour").addEventListener("click", () => void this.tour());
@@ -335,16 +344,19 @@ export class Browser {
     if (window.location.hash !== link) window.history.replaceState(null, "", link);
   }
 
-  /** Show the view a link describes. False when the address holds none. */
+  /** Show the view a link describes. False when the address holds none; a newer request takes precedence. */
   private async restore(): Promise<boolean> {
     const state = this.versions ? decode(window.location.hash) : undefined;
     if (!state) return false;
-    if (state.tree !== this.world.own) {
-      const outline = state.tree === undefined ? undefined : await fromLink(state.tree);
-      if (state.tree !== undefined && !outline) return false;
+    const id = ++this.request;
+    if (state.tree === undefined) {
+      if (this.world.own !== undefined) this.close();
+    } else if (state.tree !== this.world.own) {
+      const outline = await fromLink(state.tree);
+      if (id !== this.request) return true;
+      if (!outline) return false;
       try {
-        if (outline) await this.open(outline);
-        else this.close();
+        this.show(outline, state.tree);
       } catch {
         return false;
       }

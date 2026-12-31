@@ -9,14 +9,15 @@ export interface Job {
 
 export type News =
   | { kind: "progress"; step: number; map: number }
-  | { kind: "done"; map: number; digest: string; milliseconds: number };
+  | { kind: "done"; map: number; digest: string; milliseconds: number }
+  | { kind: "failed" };
 
 /** Score at most this many nodes while growing; the final score uses all of them. */
 const SAMPLE = 300;
 
-self.onmessage = async (ev: MessageEvent<Job>) => {
-  const { parent, dim, steps, seed } = ev.data;
-  const tell = (news: News) => self.postMessage(news);
+const tell = (news: News) => self.postMessage(news);
+
+async function work({ parent, dim, steps, seed }: Job): Promise<void> {
   const stride = Math.ceil(parent.length / SAMPLE);
   let points = new Float64Array();
   let spent = 0;
@@ -33,4 +34,9 @@ self.onmessage = async (ev: MessageEvent<Job>) => {
     digest: await digest(points),
     milliseconds: spent,
   });
+}
+
+// A rejected promise never reaches the page's `onerror`, so the failure has to be told.
+self.onmessage = (ev: MessageEvent<Job>) => {
+  work(ev.data).catch(() => tell({ kind: "failed" }));
 };

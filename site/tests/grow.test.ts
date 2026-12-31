@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { layout } from "../src/disk/layout";
 import { decodeTree, encodeTree, pack, seedling, unpack } from "../src/grow/file";
 import { DIM, digest, grow, precision, SEED, sprout } from "../src/grow/grow";
-import { fromLink, LIMITS, parse, toLink } from "../src/grow/outline";
+import { format, fromLink, LIMITS, parse, toLink } from "../src/grow/outline";
 
 const vectors = JSON.parse(readFileSync(new URL("fixtures/mobius.json", import.meta.url), "utf8"));
 const animals = new Uint8Array(readFileSync("public/data/animals.ptf"));
@@ -76,6 +76,19 @@ describe("outlines", () => {
     expect(parse("x\ny\nz")).toEqual({ labels: ["All", "x", "y", "z"], parent: [-1, 0, 0, 0] });
   });
 
+  it("reads the whole output of `tree`, with its links and its last line", () => {
+    const text = ".\n├── src\n│   ├── a.ts\n│   └── b -> ../x/b\n└── c.md\n\n2 directories, 3 files\n";
+    expect(parse(text)).toEqual({
+      labels: [".", "src", "a.ts", "b -> ../x/b", "c.md"],
+      parent: [-1, 0, 1, 1, 0],
+    });
+    expect(parse("a\nb\n1 directory, 2 files").labels).toEqual(["All", "a", "b", "1 directory, 2 files"]);
+  });
+
+  it("keeps the joiners that emoji and some scripts need", () => {
+    expect(parse("a\n  👨‍👩‍👧\n  \u200d x").labels).toEqual(["a", "👨‍👩‍👧", "x"]);
+  });
+
   it("explains what it refuses", () => {
     expect(() => parse("")).toThrow("at least three");
     expect(() => parse("a\n".repeat(LIMITS.nodes + 1))).toThrow("too large");
@@ -89,6 +102,59 @@ describe("outlines", () => {
     const link = await toLink(odd);
     expect(link).toMatch(/^[\w-]+$/);
     expect(await fromLink(link)).toEqual(odd);
+    const dashes = parse("root\n  --help\n  -- -- q\n  - - z\n  - -- w\n  -- * v");
+    expect(dashes).toEqual({ labels: ["root", "--help", "q", "z", "w", "v"], parent: [-1, 0, 0, 0, 0, 0] });
+    expect(await fromLink(await toLink(dashes))).toEqual(dashes);
+  });
+
+  it("reads its own text back, whatever was pasted", () => {
+    const pieces = [
+      "a",
+      "雪",
+      "/",
+      "--",
+      "-",
+      "*",
+      "|",
+      "`",
+      "├── ",
+      "│   ",
+      " ",
+      "  ",
+      "\t",
+      "\r",
+      "\n",
+      "\n",
+      "\n  ",
+    ];
+    pieces.push(
+      "\u200d",
+      "\u00a0",
+      "\u2028",
+      "\ufeff",
+      "\u0007",
+      "x".repeat(79),
+      "1 directory, 2 files",
+      "\n\n",
+    );
+    let word = 1;
+    const next = (n: number) => {
+      word = Math.imul(word ^ (word >>> 15), 0x2c1b3c6d) + 0x9e3779b9;
+      word = (word ^ (word >>> 13)) >>> 0;
+      return word % n;
+    };
+    let read = 0;
+    for (let i = 0; i < 5000; i++) {
+      const text = Array.from({ length: 6 + next(24) }, () => pieces[next(pieces.length)]).join("");
+      try {
+        parse(text);
+      } catch {
+        continue;
+      }
+      read++;
+      expect(parse(format(parse(text))), JSON.stringify(text)).toEqual(parse(text));
+    }
+    expect(read).toBeGreaterThan(1000);
   });
 
   it("ignores broken links and refuses to unpack a bomb", async () => {

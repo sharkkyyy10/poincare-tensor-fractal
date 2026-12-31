@@ -13,12 +13,18 @@ interface Entry {
   children: Entry[];
 }
 
-/** Drops list bullets, tree-drawing characters and anything invisible. */
+/**
+ * Drops list bullets, tree-drawing characters and anything invisible, but keeps the joiners inside emoji and words.
+ * No decoration may survive in front: `parse` would take it for indentation when it reads the name from a link.
+ */
 const clean = (text: string): string =>
   text
-    .replace(/\p{C}/gu, " ")
-    .replace(/^(?:[\s│├└─|`]|[-*+•]\s)+/u, "")
+    .replace(/[^\P{C}\u200c\u200d]/gu, " ")
+    .replace(/^(?:[\s│├└─|`\u200c\u200d]|(?:--?|[*+•])\s)+/u, "")
     .trim();
+
+/** What `tree` prints at the end: an empty line, which links never hold, then "3 directories, 10 files". */
+const SUMMARY = /\n[^\S\n]*\n\d+ director(?:y|ies)(?:, \d+ files?)?\s*$/;
 
 const entry = (label: string): Entry => ({ label, children: [] });
 
@@ -48,7 +54,7 @@ function fromIndents(lines: string[]): Entry {
   const open: { indent: number; node: Entry }[] = [{ indent: -1, node: root }];
   for (const line of lines) {
     // Spaces, tabs, and the box-drawing characters that `tree` prints all count as indentation.
-    const lead = /^[\s│├└─|`]*(?:--\s)?/u.exec(line)?.[0] ?? "";
+    const lead = /^[\s│├└─|`]*/u.exec(line)?.[0] ?? "";
     const label = clean(line.slice(lead.length));
     if (!label) continue;
     const indent = lead.replaceAll("\t", "    ").length;
@@ -64,8 +70,12 @@ function fromIndents(lines: string[]): Entry {
 export function parse(text: string): Outline {
   if (text.length > LIMITS.characters)
     throw new Error("This text is too long. The limit is 200,000 characters.");
-  const lines = text.split(/\r?\n/).filter((line) => line.trim());
-  const paths = lines.length > 0 && lines.every((l) => !/^\s/.test(l)) && lines.some((l) => /\S\/\S/.test(l));
+  const lines = text
+    .replace(SUMMARY, "")
+    .split(/\r?\n/)
+    .filter((line) => line.trim());
+  // Drawn branches mean the output of `tree`, whose links may point to paths: "a -> ../b/c".
+  const paths = lines.every((l) => !/^[\s│├└|`]/.test(l)) && lines.some((l) => /\S\/\S/.test(l));
   let root = paths ? fromPaths(lines) : fromIndents(lines);
   if (root.children.length === 1) root = root.children[0] as Entry;
   const labels: string[] = [];

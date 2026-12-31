@@ -130,11 +130,15 @@ export class DiskView {
 
   private listen(): void {
     let last: C | undefined;
+    let held = -1;
     let travelled = 0;
     let speed: C = { re: 0, im: 0 };
     let when = 0;
     const { canvas } = this;
     canvas.addEventListener("pointerdown", (ev) => {
+      // One finger or the main button drags; a second finger must not pull the disk to itself.
+      if (!ev.isPrimary || ev.button !== 0) return;
+      held = ev.pointerId;
       canvas.setPointerCapture(ev.pointerId);
       this.stop();
       last = this.toDisk(ev);
@@ -143,6 +147,7 @@ export class DiskView {
       canvas.classList.add("dragging");
     });
     canvas.addEventListener("pointermove", (ev) => {
+      if (last && ev.pointerId !== held) return;
       const now = this.toDisk(ev);
       if (!last) {
         const hit = this.pick(now);
@@ -162,16 +167,22 @@ export class DiskView {
       this.setView(translate(this.view, step), false);
     });
     const release = (ev: PointerEvent) => {
-      if (!last) return;
+      if (!last || ev.pointerId !== held) return;
       const at = last;
       last = undefined;
       canvas.classList.remove("dragging");
       if (travelled < 0.01) {
-        const hit = this.pick(at);
+        const hit = ev.type === "pointerup" ? this.pick(at) : undefined;
         if (hit !== undefined) void this.flyTo(hit);
+        else this.onMove(true);
         return;
       }
-      if (this.mayAnimate() && ev.timeStamp - when < 60 && Math.hypot(speed.re, speed.im) > 0.004)
+      if (
+        ev.type === "pointerup" &&
+        this.mayAnimate() &&
+        ev.timeStamp - when < 60 &&
+        Math.hypot(speed.re, speed.im) > 0.004
+      )
         this.coast(speed);
       else this.onMove(true);
     };

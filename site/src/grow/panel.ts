@@ -52,16 +52,16 @@ export class GrowPanel {
         need("#grow-status").textContent =
           `Growing: step ${news.step} of ${STEPS}, MAP ${news.map.toFixed(3)}`;
         this.draw(points);
-      } else {
-        this.stop();
-        void this.finish(news);
-      }
+      } else if (news.kind === "done") {
+        void this.finish(news, worker);
+      } else fail();
     };
-    worker.onerror = () => {
+    const fail = () => {
       this.stop();
       need<HTMLElement>("#grow").dataset.state = "failed";
       need("#grow-status").textContent = "Growing failed in this browser.";
     };
+    worker.onerror = fail;
     worker.postMessage({ parent, dim: DIM, steps: STEPS, seed: SEED });
   }
 
@@ -78,7 +78,7 @@ export class GrowPanel {
     });
   }
 
-  private async finish(news: Extract<News, { kind: "done" }>): Promise<void> {
+  private async finish(news: Extract<News, { kind: "done" }>, worker: Worker): Promise<void> {
     const { need, parent, own } = this;
     const check = news.digest.slice(0, 16);
     let verdict = "";
@@ -97,7 +97,9 @@ export class GrowPanel {
         verdict = " The committed file could not be loaded for a comparison.";
       }
     }
-    if (this.parent !== parent) return;
+    // Another tree was opened while the comparison was loading.
+    if (this.worker !== worker) return;
+    this.stop();
     need("#grow-status").textContent =
       `Done in ${(news.milliseconds / 1000).toFixed(1)} s: MAP ${news.map.toFixed(3)} from a file of ` +
       `${file.length.toLocaleString("en")} bytes. Table ${check}.${verdict}`;

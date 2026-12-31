@@ -72,7 +72,8 @@ function ownTree(browser: Browser): void {
 
 async function figure(): Promise<void> {
   const data = await getJson<DiskData>("/data/disk.json");
-  await document.fonts.load('16px "Newsreader"');
+  // Without its font the disk falls back to another serif; that is no reason to show nothing.
+  await document.fonts.load('16px "Newsreader"').catch(() => []);
   const browser = new Browser(data, need, mayAnimate, __MOONSHOT__);
   const panel = new GrowPanel(need);
   browser.onTree = (parent, own) => panel.setTree(parent, own);
@@ -114,4 +115,17 @@ async function results(): Promise<void> {
   }
 }
 
-await Promise.all([figure(), results()]);
+/** One part of the page may fail without taking the other along, and says so. */
+async function explain(part: Promise<void>, place: string, what: string): Promise<void> {
+  try {
+    await part;
+  } catch (error) {
+    console.error(error);
+    need(place).textContent = `${what} could not be loaded. Reload the page to try again.`;
+  }
+}
+
+await Promise.all([
+  explain(figure(), "#node-facts", "The tree"),
+  explain(results(), "#summary", "The results"),
+]);
